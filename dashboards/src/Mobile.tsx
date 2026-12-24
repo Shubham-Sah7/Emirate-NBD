@@ -37,7 +37,7 @@ const tabs: { id: NavDestination; label: string; labelAr: string; icon: string }
   { id: 'offers', label: 'Offers', labelAr: 'العروض', icon: 'sell' },
 ]
 
-function StatusBar() {
+export function StatusBar() {
   return (
     <div className="status-bar" aria-hidden="true">
       <span>9:41</span>

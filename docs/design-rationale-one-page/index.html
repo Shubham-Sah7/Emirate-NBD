@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design rationale: Emirates NBD and Emirates Islamic dashboards</title>
+<style>
+@font-face { font-family: Jakarta; src: url(assets/plus-jakarta-sans-latin-wght-normal.woff2); font-weight: 200 800; }
+@font-face { font-family: Poppins; src: url(assets/poppins-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: Poppins; src: url(assets/poppins-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: Poppins; src: url(assets/poppins-latin-600-normal.woff2); font-weight: 600; }
+@page { size: 1920px 2950px; margin: 0; }
+/* One grid for the whole page: 80px margins, halves of 848px, thirds of 565px. */
+:root { --navy: #072447; --blue: #2765FF; --grey: #4C515A; --line: #D9D9D6; --purple: #461E57; --teal: #64BFB5; --ink: #39313D; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { width: 1920px; padding: 80px; background: #fff; color: var(--navy); font: 400 19px/30px Jakarta, sans-serif; }
+img { display: block; }
+h1 { font-size: 64px; line-height: 72px; font-weight: 600; letter-spacing: -.02em; }
+h2 { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -.01em; }
+h3 { font-size: 20px; line-height: 28px; font-weight: 600; }
+p { color: var(--grey); text-wrap: pretty; }
+h2 + p { margin-top: 8px; }
+.half { display: grid; grid-template-columns: 848px 848px; gap: 0 64px; }
+.half > section { display: grid; grid-template-rows: auto auto 1fr; }
+.block { margin-top: 88px; }
+.body { margin-top: 28px; }
+
+/* Dashboards */
+.stage { margin-top: 56px; }
+.panel { height: 536px; padding: 40px; border-radius: 24px; background: #EBF0F7; display: grid; grid-template-columns: 552px 184px; justify-content: space-between; align-content: space-between; }
+.panel.ei { background: var(--purple); }
+.panel .logo { grid-column: 1 / -1; height: 40px; }
+.panel .desk { width: 552px; border-radius: 8px; border: 1px solid rgb(7 36 71 / .12); align-self: end; }
+.panel.ei .desk { border-color: rgb(255 255 255 / .3); }
+.panel .phone { width: 184px; border: 4px solid #0b0b0d; border-radius: 30px; align-self: end; }
+
+/* Tables */
+table { border-collapse: collapse; width: 100%; height: 100%; table-layout: fixed; }
+th, td { text-align: left; font-weight: 400; vertical-align: middle; border-top: 1px solid var(--line); }
+tr:last-child > * { border-bottom: 1px solid var(--line); }
+th { color: var(--grey); }
+.brands th:first-child { width: 144px; }
+.brands thead th { border-top: 0; height: 40px; padding-bottom: 12px; font-weight: 600; color: var(--navy); }
+.brands .e { font-family: Poppins, sans-serif; color: var(--ink); }
+.brands .big { font-size: 26px; font-weight: 600; }
+.sw { display: flex; align-items: center; gap: 8px; }
+.sw i { width: 40px; height: 40px; border-radius: 12px; }
+.e .sw i { border-radius: 8px; }
+.sw span { margin-left: 8px; }
+.tiles { display: flex; gap: 6px; width: 132px; }
+.tiles i { flex: 1; height: 40px; border-radius: 12px; border: 1.5px solid var(--navy); }
+.e .tiles { gap: 0; border: 1.5px solid var(--purple); border-radius: 8px; }
+.e .tiles i { border: 0; border-radius: 0; height: 37px; }
+.e .tiles i + i { border-left: 1.5px solid var(--purple); }
+
+/* Component system */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+.mode { height: 40px; padding-bottom: 12px; display: flex; align-items: center; justify-content: space-between; color: var(--grey); }
+.mode b { color: #fff; background: var(--navy); font-weight: 600; font-size: 16px; line-height: 28px; border-radius: 99px; padding: 0 14px; }
+.ei .mode b { background: var(--purple); }
+.demo { background: #F4F5F6; border-radius: 16px; padding: 20px; display: grid; gap: 12px; }
+.ei .demo { background: #EAE2ED; }
+.demo img { width: 368px; }
+.r16 { border-radius: 16px; } .r12 { border-radius: 12px; }
+.modes dl { margin-top: 16px; }
+.modes dl div { display: flex; justify-content: space-between; align-items: center; height: 44px; border-bottom: 1px solid var(--line); font-size: 17px; }
+.modes dt { color: var(--grey); }
+.modes dd { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.modes dd i { width: 20px; height: 20px; border-radius: 6px; }
+
+/* UX decisions */
+.six { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 32px; }
+.six figure { display: grid; grid-template-rows: 244px auto; }
+.six .ex { border-radius: 16px; background: #F4F5F6; display: grid; place-items: center; }
+.six .ex.ei { background: #EAE2ED; }
+.six .ex img { width: 402px; }
+.six .ex .card { background: #fff; border-radius: 16px; padding: 12px 16px; }
+.six .ex .card img { width: 370px; }
+.six figcaption { margin-top: 16px; }
+
+/* Responsive and scalability */
+.resp { display: grid; grid-template-columns: 540px 276px; gap: 12px 32px; grid-template-rows: 1fr auto; }
+.resp div { border: 1px solid #E2DAE6; border-radius: 12px; padding: 12px 16px; display: grid; align-items: center; }
+.resp div img { width: 100%; }
+.resp p { font-size: 17px; line-height: 26px; }
+.grow th { width: 288px; color: var(--navy); font-weight: 600; }
+.grow td { color: var(--grey); }
+</style>
+</head>
+<body>
+<header class="half">
+  <h1>One dashboard system<br>for two banks</h1>
+  <div>
+    <h2>Design approach</h2>
+    <p>Four dashboards share one structure. We set the order of content and the way each task works first, then applied each bank’s identity. Customers find the same things in the same place, in a product that still looks like their own bank.</p>
+  </div>
+</header>
+
+<div class="half stage">
+  <div class="panel">
+    <img class="logo" src="assets/enbd-logo.png" alt="Emirates NBD">
+    <img class="desk" src="assets/enbd-desktop.png" alt="Emirates NBD desktop dashboard">
+    <img class="phone" src="assets/enbd-mobile.png" alt="Emirates NBD mobile dashboard">
+  </div>
+  <div class="panel ei">
+    <img class="logo" src="assets/ei-logo.svg" alt="Emirates Islamic">
+    <img class="desk" src="assets/ei-desktop.png" alt="Emirates Islamic desktop dashboard">
+    <img class="phone" src="assets/ei-mobile.png" alt="Emirates Islamic mobile dashboard">
+  </div>
+</div>
+
+<div class="half block">
+  <section>
+    <h2>Brand identity</h2>
+    <p>The layout is shared. Colour, type, shape and wording belong to each bank.</p>
+    <div class="body"><table class="brands">
+      <thead><tr><th></th><th>Emirates NBD</th><th class="e">Emirates Islamic</th></tr></thead>
+      <tr><th>Colour</th>
+        <td><div class="sw"><i style="background:#072447"></i><i style="background:#2765FF"></i><span>Navy, bright blue</span></div></td>
+        <td class="e"><div class="sw"><i style="background:#461E57"></i><i style="background:#64BFB5"></i><span>Deep purple, teal</span></div></td></tr>
+      <tr><th>Typeface</th><td class="big">Plus Jakarta Sans</td><td class="e big">Poppins</td></tr>
+      <tr><th>Shape</th>
+        <td><div class="sw"><div class="tiles"><i></i><i></i><i></i></div><span>Round, separate</span></div></td>
+        <td class="e"><div class="sw"><div class="tiles"><i></i><i></i><i></i></div><span>Tighter, joined</span></div></td></tr>
+      <tr><th>Header</th><td>Light, with a navy balance card</td><td class="e">Purple, with a white balance card</td></tr>
+      <tr><th>Wording</th><td>Loans, Credit Card, interest</td><td class="e">Finance, Covered Card, profit</td></tr>
+    </table></div>
+  </section>
+  <section>
+    <h2>Component system</h2>
+    <p>Each component is built once. The Brand mode on the parent frame restyles all of it.</p>
+    <div class="body modes">
+      <div>
+        <div class="mode">Brand mode <b>Emirates NBD</b></div>
+        <div class="demo"><img class="r16" src="assets/enbd-balance.png" alt="Balance card, Emirates NBD"><img class="r16" src="assets/enbd-quick.png" alt="Quick actions, Emirates NBD"></div>
+        <dl><div><dt>action/primary</dt><dd><i style="background:#2765FF"></i>#2765FF</dd></div><div><dt>shape/large</dt><dd>16 px</dd></div><div><dt>font/english</dt><dd>Plus Jakarta Sans</dd></div></dl>
+      </div>
+      <div class="ei">
+        <div class="mode">Brand mode <b>Emirates Islamic</b></div>
+        <div class="demo"><img class="r12" src="assets/ei-balance.png" alt="Balance card, Emirates Islamic"><img class="r12" src="assets/ei-quick.png" alt="Quick actions, Emirates Islamic"></div>
+        <dl><div><dt>action/primary</dt><dd><i style="background:#461E57"></i>#461E57</dd></div><div><dt>shape/large</dt><dd>12 px</dd></div><div><dt>font/english</dt><dd>Poppins</dd></div></dl>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="block">
+  <h2>UX decisions</h2>
+  <p>The page answers three questions in order: how much do I have, what do I need to do, and what has happened? Offers sit below everyday banking.</p>
+  <div class="body six">
+    <figure><div class="ex ei"><img style="border-radius:99px" src="assets/ei-tabs.png" alt="Mobile menu"></div><figcaption><h3>Navigation</h3><p>Plain banking words, with the current page always marked.</p></figcaption></figure>
+    <figure><div class="ex ei"><img style="border-radius:14px" src="assets/ei-balance.png" alt="Total balance card"></div><figcaption><h3>Total balance</h3><p>The largest figure on the page. One tap hides it in public.</p></figcaption></figure>
+    <figure><div class="ex ei"><img class="r12" src="assets/ei-quick.png" alt="Quick actions"></div><figcaption><h3>Quick actions</h3><p>Everyday tasks, one tap away. A payment that is due shows first.</p></figcaption></figure>
+    <figure><div class="ex"><div class="card"><img src="assets/enbd-accounts.png" alt="Account summaries"></div></div><figcaption><h3>Account summaries</h3><p>Name, last four digits and available balance, side by side.</p></figcaption></figure>
+    <figure><div class="ex"><div class="card"><img src="assets/enbd-card.png" alt="Credit card row"></div></div><figcaption><h3>Cards</h3><p>Kept apart from accounts, so money owed is always clear.</p></figcaption></figure>
+    <figure><div class="ex"><div class="card"><img src="assets/enbd-tx2.png" alt="Transaction rows"></div></div><figcaption><h3>Transactions</h3><p>Merchant first, amounts aligned, and status in words and colour.</p></figcaption></figure>
+  </div>
+</section>
+
+<div class="half block">
+  <section>
+    <h2>Responsive design</h2>
+    <p>Content keeps its priority and changes its form to suit the screen.</p>
+    <div class="body resp">
+      <div><img src="assets/ei-table.png" alt="Transactions table on desktop"></div>
+      <div><img src="assets/ei-tx4.png" alt="Transactions list on mobile"></div>
+      <p>Desktop: full table, top menu, two columns</p>
+      <p>Mobile: short rows, bottom menu</p>
+    </div>
+  </section>
+  <section>
+    <h2>Scalability</h2>
+    <p>Most changes are made in one place and reach every screen.</p>
+    <div class="body"><table class="grow">
+      <tr><th>A brand colour changes</th><td>Edit one variable. Every screen follows.</td></tr>
+      <tr><th>A new product launches</th><td>Add a row or card from the existing set.</td></tr>
+      <tr><th>Another bank joins</th><td>Add a Brand mode and keep the components.</td></tr>
+      <tr><th>Another language is needed</th><td>Add a mode, as already done for Arabic.</td></tr>
+    </table></div>
+  </section>
+</div>
+</body>
+</html>

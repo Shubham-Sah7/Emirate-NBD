@@ -746,7 +746,13 @@ export function TransactionList({ limit = 6 }: { limit?: number }) {
                   <span className="row-text">
                     <b>{lang === 'ar' && item.partyAr ? item.partyAr : item.party}</b>
                     <span>
-                      {item.detail[brand][lang]} · {item.cardOrAccount}
+                      {item.detail[brand][lang]} ·{' '}
+                      {lang === 'ar'
+                        ? item.cardOrAccount.replace(/^Current|^Savings/, (t) => (t === 'Current' ? 'الجاري' : 'التوفير')).replace(/ ?•.*/, ' ')
+                        : ''}
+                      <bdi dir="ltr" style={{ whiteSpace: 'nowrap' }}>
+                        {lang === 'ar' ? item.cardOrAccount.replace(/^[^•]*/, '') : item.cardOrAccount}
+                      </bdi>
                     </span>
                   </span>
                   <span className="row-end">

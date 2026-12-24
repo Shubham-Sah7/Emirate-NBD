@@ -1,3 +1,4 @@
+import { BoldDesktop, BoldMobile } from './Bold'
 import { useState } from 'react'
 import {
   AccountList,
@@ -54,13 +55,17 @@ export type ScreenKey = 'enbd-ios' | 'ei-ios' | 'enbd-desktop' | 'ei-desktop'
 /* -----------------------------------------------------------
    1. All 4 Screens Overview (Interactive Side-by-Side Matrix)
    ----------------------------------------------------------- */
+export type DesignOption = 'original' | 'bold' | 'compare'
+
 export function AllFourOverview({
+  option,
   hidden,
   lang,
   onChangeLang,
   onToggleHidden,
   onSelectScreen,
 }: {
+  option: DesignOption
   hidden: boolean
   lang: Lang
   onChangeLang: (l: Lang) => void
@@ -135,12 +140,12 @@ export function AllFourOverview({
       </div>
 
       <div className="studio-four-grid">
-        {items.map((item) => (
-          <div key={item.key} className="studio-preview-card">
+        {items.flatMap((item) => (option === 'compare' ? [false, true] : [option === 'bold']).map((bold) => (
+          <div key={`${item.key}-${bold}`} className="studio-preview-card">
             <div className="studio-preview-card__head">
               <div>
-                <strong>{item.title}</strong>
-                <span>{item.subtitle}</span>
+                <strong>{item.title}{bold ? ' · Bold' : ''}</strong>
+                <span>{bold ? 'Bold option · same tokens, data and features' : item.subtitle}</span>
               </div>
               <button
                 type="button"
@@ -174,18 +179,18 @@ export function AllFourOverview({
                 >
                   {item.mode === 'ios' ? (
                     <div className="studio-scaled-mobile">
-                      <Mobile previewOnly />
+                      {bold ? <BoldMobile previewOnly /> : <Mobile previewOnly />}
                     </div>
                   ) : (
                     <div className="studio-scaled-desktop">
-                      <Desktop previewOnly />
+                      {bold ? <BoldDesktop previewOnly /> : <Desktop previewOnly />}
                     </div>
                   )}
                 </div>
               </DashboardStateProvider>
             </div>
           </div>
-        ))}
+        )))}
       </div>
     </div>
   )

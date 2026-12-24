@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DashboardStateProvider, type DataState } from './DashboardStateContext'
+import { BoldDesktop, BoldMobile } from './Bold'
 import type { Lang } from './data'
 import Desktop from './Desktop'
 import { themeVariables, type Brand } from './design/theme'
@@ -12,6 +13,7 @@ import {
   InteractionStatesView,
   PatternsView,
   UxRationaleView,
+  type DesignOption,
   type ScreenKey,
 } from './StudioViews'
 
@@ -24,9 +26,11 @@ const showToolbar = params.get('toolbar') !== 'off'
 // iPhone 16 Pro: 402 x 874 screen plus the bezel on each side.
 const PHONE = { width: 426, height: 898 }
 
-function usePhoneScale() {
-  const getScale = () =>
-    Math.min(1, (window.innerHeight - 64 - 48) / PHONE.height, (window.innerWidth - 32) / PHONE.width)
+function useScreenScale() {
+  const getScale = () => ({
+    phone: Math.min(1, (window.innerHeight - 64 - 48) / PHONE.height, (window.innerWidth - 32) / PHONE.width),
+    desktopPair: Math.min(1, (document.documentElement.clientWidth - 48) / 2 / 1440),
+  })
   const [scale, setScale] = useState(getScale)
   useEffect(() => {
     const onResize = () => setScale(getScale())
@@ -44,6 +48,12 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: 'states', label: 'States' },
   { id: 'patterns', label: 'RTL & Grid' },
   { id: 'rationale', label: 'System Docs' },
+]
+
+const OPTIONS: { id: DesignOption; label: string }[] = [
+  { id: 'original', label: 'Original' },
+  { id: 'bold', label: 'Bold' },
+  { id: 'compare', label: 'Side by side' },
 ]
 
 const FOUR_SCREENS: { key: ScreenKey; label: string; brand: Brand; mode: 'mobile' | 'desktop' }[] = [
@@ -65,7 +75,10 @@ export default function App() {
   const [hidden, setHidden] = useState(false)
   const [lang, setLang] = useState<Lang>(params.get('lang') === 'ar' ? 'ar' : 'en')
   const [dataState, setDataState] = useState<DataState>('ready')
-  const scale = usePhoneScale()
+  const [option, setOption] = useState<DesignOption>(
+    (['bold', 'compare'] as const).find((o) => o === params.get('option')) ?? 'original',
+  )
+  const scale = useScreenScale()
 
   const activeScreenKey: ScreenKey =
     view === 'desktop'
@@ -117,15 +130,47 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (favicon) {
+      favicon.type = brand === 'ei' ? 'image/svg+xml' : 'image/png'
+      favicon.href = brand === 'ei' ? '/favicon-ei.svg' : '/favicon-enbd.png'
+    }
     const next = new URLSearchParams(window.location.search)
     next.set('section', section)
     next.set('brand', brand)
     next.set('view', view)
     next.set('lang', lang)
+    next.set('option', option)
     if (overviewAll) next.set('grid', 'all')
     else next.delete('grid')
     window.history.replaceState(null, '', `?${next}`)
-  }, [section, brand, view, overviewAll, lang])
+  }, [section, brand, view, overviewAll, lang, option])
+
+  const renderScreen = (bold: boolean) => (
+    <div
+      className={`theme view-${view}`}
+      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+      style={{
+        ...themeVariables(brand, lang),
+        ...(option === 'compare' && view === 'desktop' ? { zoom: scale.desktopPair } : {}),
+      }}
+    >
+      {view === 'desktop' && (bold ? <BoldDesktop /> : <Desktop />)}
+      {view === 'full' && (bold ? <BoldMobile /> : <Mobile />)}
+      {view === 'ios' && (
+        <div className="phone" style={{ zoom: scale.phone }}>
+          <i className="side action" />
+          <i className="side volume-up" />
+          <i className="side volume-down" />
+          <i className="side power" />
+          <div className="phone-screen">
+            {bold ? <BoldMobile /> : <Mobile />}
+            <i className="island" />
+          </div>
+        </div>
+      )}
+    </div>
+  )
 
   return (
     <DashboardStateProvider
@@ -154,6 +199,14 @@ export default function App() {
           <div className="studio-controls">
             {section === 'dashboards' ? (
               <>
+                <div className="toggle" role="group" aria-label="Design option">
+                  {OPTIONS.map((o) => (
+                    <button key={o.id} type="button" aria-pressed={option === o.id} onClick={() => setOption(o.id)}>
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="toggle" role="group" aria-label="4 Screens Switcher">
                   {FOUR_SCREENS.map((item, idx) => (
                     <button
@@ -267,6 +320,7 @@ export default function App() {
 
       {section === 'dashboards' && overviewAll && (
         <AllFourOverview
+          option={option}
           hidden={hidden}
           lang={lang}
           onChangeLang={setLang}
@@ -275,26 +329,27 @@ export default function App() {
         />
       )}
 
-      {section === 'dashboards' && !overviewAll && (
-        <div
-          className={`theme view-${view}`}
-          dir={lang === 'ar' ? 'rtl' : 'ltr'}
-          style={themeVariables(brand, lang)}
-        >
-          {view === 'desktop' && <Desktop />}
-          {view === 'full' && <Mobile />}
-          {view === 'ios' && (
-            <div className="phone" style={{ zoom: scale }}>
-              <i className="side action" />
-              <i className="side volume-up" />
-              <i className="side volume-down" />
-              <i className="side power" />
-              <div className="phone-screen">
-                <Mobile />
-                <i className="island" />
-              </div>
-            </div>
-          )}
+      {section === 'dashboards' && !overviewAll && option !== 'compare' && renderScreen(option === 'bold')}
+
+      {section === 'dashboards' && !overviewAll && option === 'compare' && (
+        <div className={`compare${view === 'desktop' ? ' is-desktop' : ''}`}>
+          <div>
+            <p className="compare-label">Original</p>
+            {renderScreen(false)}
+          </div>
+          <div>
+            <p className="compare-label">Bold</p>
+            {/* Its own state, so opening a dialog in one option doesn't open it in both. */}
+            <DashboardStateProvider
+              brand={brand}
+              hidden={hidden}
+              toggleHidden={() => setHidden(!hidden)}
+              lang={lang}
+              dataState={dataState}
+            >
+              {renderScreen(true)}
+            </DashboardStateProvider>
+          </div>
         </div>
       )}
 

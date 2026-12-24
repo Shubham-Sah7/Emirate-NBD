@@ -418,7 +418,7 @@ export const cashFlowMonths: {
   { month: { en: 'Sep', ar: 'سبتمبر' }, inVal: 16800, outVal: 6100 },
   { month: { en: 'Oct', ar: 'أكتوبر' }, inVal: 18500, outVal: 8200 },
   { month: { en: 'Nov', ar: 'نوفمبر' }, inVal: 17900, outVal: 7100 },
-  { month: { en: 'Dec', ar: 'ديسمبر' }, inVal: 18500, outVal: 2367, active: true },
+  { month: { en: 'Dec', ar: 'ديسمبر' }, inVal: 18500, outVal: 2367.25, active: true },
 ]
 
 export interface BeneficiaryItem {
