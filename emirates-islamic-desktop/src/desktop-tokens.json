@@ -1,0 +1,9 @@
+{
+  "color/profile/background": ["#EEF3FF", "#64BFB5"],
+  "color/profile/content": ["#072447", "#461E57"],
+  "color/hero/shape": ["#F0F2F5", "#54305F"],
+  "color/hero/shape-accent": ["#F0F2F5", "#6A467A"],
+  "color/wealth/1": ["#072447", "#461E57"],
+  "color/wealth/2": ["#2765FF", "#9A74AD"],
+  "color/wealth/3": ["#7FB0FF", "#64BFB5"]
+}

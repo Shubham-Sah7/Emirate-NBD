@@ -1,0 +1,8 @@
+{
+  "name": "UAE Banking Design System",
+  "id": "uae-banking-design-system-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "networkAccess": { "allowedDomains": ["none"] }
+}
