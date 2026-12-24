@@ -9,6 +9,7 @@ import {
   NotificationList,
   OfferCard,
   QuickActions,
+  QuickSendBar,
   SearchField,
   SectionHeader,
   ToastBanner,
@@ -62,16 +63,16 @@ function StatusBar() {
 }
 
 export default function Mobile({ previewOnly = false }: { previewOnly?: boolean }) {
-  const { navTab, setNavTab, setActiveModal, lang } = useDashboard()
+  const { brand, navTab, setNavTab, setActiveModal, lang } = useDashboard()
 
   return (
-    <div className="mobile">
+    <div className="mobile" data-brand={brand}>
       <StatusBar />
       <div className="mobile-scroll">
         <header className="mobile-header">
           <div className="mobile-top">
             <Logo height={36} />
-            <NotificationBell size={26} />
+            <NotificationBell size={24} />
             <button
               className="avatar-btn"
               onClick={() => setActiveModal({ type: 'customize-actions' })}
@@ -92,6 +93,7 @@ export default function Mobile({ previewOnly = false }: { previewOnly?: boolean 
           <>
             <BalanceOverview action={uiText[lang].viewDetails} />
             <QuickActions limit={4} />
+            <QuickSendBar />
 
             <main className="sheet">
               <section className="attention" aria-label="Needs attention">
@@ -151,24 +153,26 @@ export default function Mobile({ previewOnly = false }: { previewOnly?: boolean 
         )}
       </div>
 
-      <nav className="tab-bar" aria-label="Main">
-        {tabs.map((tab) => {
-          const isCurrent = navTab === tab.id || (tab.id === 'home' && (navTab === 'accounts' || navTab === 'cards'))
-          return (
-            <button
-              key={tab.id}
-              aria-current={isCurrent ? 'page' : undefined}
-              onClick={() => setNavTab(tab.id)}
-            >
-              <span>
-                <Icon name={tab.icon} />
-              </span>
-              {lang === 'ar' ? tab.labelAr : tab.label}
-            </button>
-          )
-        })}
+      <div className="mobile-dock-wrap">
+        <nav className="tab-bar" aria-label="Main">
+          {tabs.map((tab) => {
+            const isCurrent = navTab === tab.id || (tab.id === 'home' && (navTab === 'accounts' || navTab === 'cards'))
+            return (
+              <button
+                key={tab.id}
+                aria-current={isCurrent ? 'page' : undefined}
+                onClick={() => setNavTab(tab.id)}
+              >
+                <span className="tab-pill">
+                  <Icon name={tab.icon} size={20} />
+                </span>
+                <span>{lang === 'ar' ? tab.labelAr : tab.label}</span>
+              </button>
+            )
+          })}
+        </nav>
         <i className="home-indicator" />
-      </nav>
+      </div>
 
       {!previewOnly && <DashboardModal />}
       {!previewOnly && <ToastBanner />}

@@ -116,6 +116,7 @@ export default function App() {
   })
 
   useEffect(() => {
+    document.documentElement.lang = lang
     const next = new URLSearchParams(window.location.search)
     next.set('section', section)
     next.set('brand', brand)

@@ -4,10 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "vite dashboards",
+    "build": "tsc -b && vite build dashboards --outDir ../dist --emptyOutDir",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview dashboards --outDir ../dist"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

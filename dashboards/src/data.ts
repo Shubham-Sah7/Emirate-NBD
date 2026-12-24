@@ -56,6 +56,13 @@ export const uiText = {
     searchGroupTransactions: 'Transactions',
     searchGroupServices: 'Services',
     sendAction: 'Send',
+    sendAgain: 'Send again',
+    newPayeeShort: 'New',
+    cashFlow: 'Monthly cash flow',
+    inflowLabel: 'Inflow',
+    outflowLabel: 'Outflow',
+    syncedBadge: 'All accounts synced',
+    amountHidden: 'Amount hidden',
     statusMap: { Completed: 'Completed', Pending: 'Pending', Declined: 'Declined' },
   },
   ar: {
@@ -105,6 +112,13 @@ export const uiText = {
     searchGroupTransactions: 'المعاملات',
     searchGroupServices: 'الخدمات',
     sendAction: 'تحويل',
+    sendAgain: 'تحويل سريع',
+    newPayeeShort: 'جديد',
+    cashFlow: 'التدفق النقدي الشهري',
+    inflowLabel: 'الوارد',
+    outflowLabel: 'الصادر',
+    syncedBadge: 'الحسابات محدثة',
+    amountHidden: 'المبلغ مخفي',
     statusMap: { Completed: 'مكتملة', Pending: 'قيد الانتظار', Declined: 'مرفوضة' },
   },
 } as const
@@ -392,6 +406,20 @@ export const initialOffers = {
     },
   ] as OfferItem[],
 }
+
+export const cashFlowMonths: {
+  month: Record<Lang, string>
+  inVal: number
+  outVal: number
+  active?: boolean
+}[] = [
+  { month: { en: 'Jul', ar: 'يوليو' }, inVal: 16200, outVal: 6800 },
+  { month: { en: 'Aug', ar: 'أغسطس' }, inVal: 17100, outVal: 7400 },
+  { month: { en: 'Sep', ar: 'سبتمبر' }, inVal: 16800, outVal: 6100 },
+  { month: { en: 'Oct', ar: 'أكتوبر' }, inVal: 18500, outVal: 8200 },
+  { month: { en: 'Nov', ar: 'نوفمبر' }, inVal: 17900, outVal: 7100 },
+  { month: { en: 'Dec', ar: 'ديسمبر' }, inVal: 18500, outVal: 2367, active: true },
+]
 
 export interface BeneficiaryItem {
   id: string

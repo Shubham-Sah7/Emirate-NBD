@@ -3,6 +3,7 @@ import {
   Amount,
   BalanceOverview,
   CardList,
+  CashFlowCard,
   Icon,
   Logo,
   MoreOffers,
@@ -10,6 +11,7 @@ import {
   NotificationList,
   OfferCard,
   QuickActions,
+  QuickSendBar,
   SearchField,
   SectionHeader,
   ToastBanner,
@@ -40,14 +42,14 @@ const destinations: { id: NavDestination; label: string; labelAr: string }[] = [
 ]
 
 export default function Desktop({ previewOnly = false }: { previewOnly?: boolean }) {
-  const { navTab, setNavTab, cards, setActiveModal, showToast, lang } = useDashboard()
+  const { brand, navTab, setNavTab, cards, setActiveModal, showToast, lang } = useDashboard()
 
   const creditCard = cards.find((c) => c.kind === 'credit')
   const availableCredit =
     creditCard && creditCard.creditLimit ? Math.max(0, creditCard.creditLimit - creditCard.amount) : 0
 
   return (
-    <div className="desktop">
+    <div className="desktop" data-brand={brand}>
       <header className="desktop-header">
         <div className="desktop-top">
           <Logo height={42} />
@@ -145,7 +147,9 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
                   />
                   <NotificationList limit={3} />
                 </section>
-                <section>
+                <CashFlowCard />
+                <QuickSendBar />
+                <section className="panel panel-links">
                   <SectionHeader title={uiText[lang].wealthAndServices} />
                   <WealthServices />
                 </section>

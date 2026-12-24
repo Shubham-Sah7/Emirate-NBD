@@ -3,6 +3,7 @@ import { useDashboard, type NavDestination } from './DashboardStateContext'
 import {
   ALL_QUICK_ACTIONS,
   beneficiaries,
+  cashFlowMonths,
   customer,
   formatAmount,
   initialOffers,
@@ -81,7 +82,16 @@ export function EmptyStateNotice({ message }: { message: string }) {
 export function ToastBanner({ desktop = false }: { desktop?: boolean }) {
   const { toast } = useDashboard()
   if (!toast) return null
-  return <div className={desktop ? 'toast-banner toast-banner--desktop' : 'toast-banner'}>{toast}</div>
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className={desktop ? 'toast-banner toast-banner--desktop' : 'toast-banner'}
+    >
+      {toast}
+    </div>
+  )
 }
 
 export function Amount({
@@ -93,18 +103,29 @@ export function Amount({
   signed?: boolean
   declined?: boolean
 }) {
-  const { hidden } = useDashboard()
-  if (hidden) return <span className="amount" aria-label="Amount hidden">AED ••••••</span>
+  const { hidden, lang } = useDashboard()
+  if (hidden) {
+    return (
+      <span className="amount" aria-label={uiText[lang].amountHidden}>
+        <small>AED</small> ••••••
+      </span>
+    )
+  }
   const sign = declined ? '' : !signed ? '' : value > 0 ? '+' : '−'
   const cls = declined
     ? 'amount is-declined'
     : signed && value > 0
       ? 'amount is-in'
       : 'amount'
+  const formatted = formatAmount(value)
+  const dot = formatted.lastIndexOf('.')
+  const whole = dot >= 0 ? formatted.slice(0, dot) : formatted
+  const dec = dot >= 0 ? formatted.slice(dot) : ''
   return (
     <span className={cls} dir="ltr">
       {sign}
-      <small>AED</small> {formatAmount(value)}
+      <small>AED</small> {whole}
+      {dec && <span className="amount-dec">{dec}</span>}
     </span>
   )
 }
@@ -374,7 +395,89 @@ export function SearchField({ placeholder }: { placeholder: string }) {
 
 export function TransactionStatus({ status }: { status: Status }) {
   const { lang } = useDashboard()
-  return <span className={`status is-${status.toLowerCase()}`}>{uiText[lang].statusMap[status]}</span>
+  return (
+    <span className={`status-pill is-${status.toLowerCase()}`}>
+      <i className="status-dot" aria-hidden="true" />
+      {uiText[lang].statusMap[status]}
+    </span>
+  )
+}
+
+export function QuickSendBar() {
+  const { lang, setNavTab } = useDashboard()
+  return (
+    <div className="quick-send-bar" aria-label={uiText[lang].sendAgain}>
+      <span className="quick-send-title">{uiText[lang].sendAgain}</span>
+      <div className="quick-send-list">
+        {beneficiaries.map((ben) => {
+          const initials = ben.name
+            .split(' ')
+            .slice(0, 2)
+            .map((p) => p[0])
+            .join('')
+          return (
+            <button
+              key={ben.id}
+              type="button"
+              className="quick-send-chip"
+              onClick={() => setNavTab('transfer')}
+              title={`${ben.name} · ${ben.bank}`}
+            >
+              <span className="quick-send-av">{initials}</span>
+              <span>{ben.name.split(' ')[0]}</span>
+            </button>
+          )
+        })}
+        <button type="button" className="quick-send-chip is-add" onClick={() => setNavTab('transfer')}>
+          <span className="quick-send-av">
+            <Icon name="person_add" size={16} />
+          </span>
+          <span>{uiText[lang].newPayeeShort}</span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export function CashFlowCard() {
+  const { lang, hidden } = useDashboard()
+  const maxVal = Math.max(...cashFlowMonths.map((m) => m.inVal))
+  return (
+    <section className="panel cashflow-card" aria-label={uiText[lang].cashFlow}>
+      <div className="cashflow-head">
+        <div>
+          <h2>{uiText[lang].cashFlow}</h2>
+          <div className="cashflow-kpis">
+            <span className="cf-kpi is-in">
+              <i />
+              {uiText[lang].inflowLabel}:{' '}
+              <b>{hidden ? 'AED ••••' : <Amount value={18500} signed />}</b>
+            </span>
+            <span className="cf-kpi is-out">
+              <i />
+              {uiText[lang].outflowLabel}:{' '}
+              <b>{hidden ? 'AED ••••' : <Amount value={-2367.25} signed />}</b>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="cashflow-bars" role="img" aria-label={uiText[lang].cashFlow}>
+        {cashFlowMonths.map((item) => {
+          const inPct = Math.round((item.inVal / maxVal) * 100)
+          const outPct = Math.round((item.outVal / maxVal) * 100)
+          return (
+            <div key={item.month.en} className={`cf-col ${item.active ? 'is-active' : ''}`}>
+              <div className="cf-bar-pair">
+                <span className="cf-bar is-in" style={{ height: `${inPct}%` }} />
+                <span className="cf-bar is-out" style={{ height: `${Math.max(12, outPct)}%` }} />
+              </div>
+              <small>{item.month[lang]}</small>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
 }
 
 /* Financial components */
@@ -393,10 +496,16 @@ export function BalanceOverview({ children, action }: { children?: ReactNode; ac
   const actionLabel =
     action === 'View all accounts' ? uiText[lang].viewAllAccounts : uiText[lang].viewDetails
   return (
-    <section className="balance" aria-label="Total available balance">
+    <section className="balance" aria-label={uiText[lang].totalAvailable}>
       <div className="balance-main">
         <div className="balance-label">
-          {uiText[lang].totalAvailable}
+          <span className="balance-label-group">
+            {uiText[lang].totalAvailable}
+            <span className="balance-sync-pill">
+              <i aria-hidden="true" />
+              {uiText[lang].syncedBadge}
+            </span>
+          </span>
           <button
             className="icon-button"
             onClick={toggleHidden}
@@ -432,8 +541,10 @@ export function QuickActions({
       <nav className="quick" aria-label="Quick actions" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
         {items.map((item) => (
           <button key={item.label} className="quick-item">
-            <Icon name={item.icon} size={26} />
-            {item.label}
+            <span className="quick-icon-well">
+              <Icon name={item.icon} size={22} />
+            </span>
+            <span>{item.label}</span>
           </button>
         ))}
       </nav>
@@ -480,7 +591,9 @@ export function QuickActions({
             onClick={() => handleAction(item.target)}
           >
             {item.urgentBadge && <span className="quick-urgent-pill">{item.urgentBadge[lang]}</span>}
-            <Icon name={item.icon} size={24} />
+            <span className="quick-icon-well">
+              <Icon name={item.icon} size={22} />
+            </span>
             <span>{item.label[lang]}</span>
           </button>
         ))}
@@ -502,25 +615,41 @@ export function AccountList() {
   if (dataState === 'loading') return <SkeletonRows rows={2} />
   if (dataState === 'empty') return <EmptyStateNotice message={uiText[lang].emptyAccounts} />
   return (
-    <ul className="rows">
-      {accounts.map((account) => (
+    <ul className="account-bento-grid">
+      {accounts.map((account, idx) => (
         <li key={account.id}>
-          <button className="row" onClick={() => setNavTab('accounts')}>
-            <span className="tile">
-              <Icon name={account.icon} />
-            </span>
-            <span className="row-text">
-              <b>{lang === 'ar' ? account.nameAr[brand] : account.name[brand]}</b>
-              <span>
-                {account.type[lang]} <span dir="ltr">{account.number}</span> · {account.rateLabel[brand][lang]}
+          <button
+            className={`account-bento-card ${idx === 0 ? 'is-featured' : ''}`}
+            onClick={() => setNavTab('accounts')}
+          >
+            <div className="acct-bento-top">
+              <span className="tile">
+                <Icon name={account.icon} size={20} />
               </span>
-            </span>
-            <span className="row-end">
-              <b>
-                <Amount value={account.balance} />
-              </b>
-              <span>{uiText[lang].available}</span>
-            </span>
+              <span className="acct-mask-pill" dir="ltr">
+                {account.number}
+              </span>
+            </div>
+            <div className="acct-bento-mid">
+              <b>{lang === 'ar' ? account.nameAr[brand] : account.name[brand]}</b>
+              <span>{account.rateLabel[brand][lang]}</span>
+            </div>
+            <div className="acct-bento-bottom">
+              <div>
+                <strong>
+                  <Amount value={account.balance} />
+                </strong>
+                <small>{uiText[lang].available}</small>
+              </div>
+              <svg className="acct-spark" width="64" height="24" viewBox="0 0 64 24" fill="none" aria-hidden="true">
+                <path
+                  d={idx === 0 ? 'M2 19 C14 18, 22 10, 32 13 C42 16, 50 5, 62 3' : 'M2 15 C14 12, 22 18, 34 11 C46 5, 54 9, 62 6'}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
           </button>
         </li>
       ))}
@@ -528,11 +657,16 @@ export function AccountList() {
   )
 }
 
-function BankCard({ kind, frozen }: { kind: 'credit' | 'debit'; frozen?: boolean }) {
+function BankCard({ kind, number, frozen }: { kind: 'credit' | 'debit'; number: string; frozen?: boolean }) {
   const { brand } = useDashboard()
   return (
     <span className={`bank-card is-${kind} is-${brand} ${frozen ? 'is-frozen' : ''}`} aria-hidden="true">
       {brand === 'enbd' ? <img src="/brand/enbd-mark-white.png" alt="" /> : <><i /><i /></>}
+      <svg className="card-chip" width="16" height="12" viewBox="0 0 16 12" fill="none">
+        <rect x="0.5" y="0.5" width="15" height="11" rx="2" stroke="currentColor" strokeOpacity="0.6" fill="currentColor" fillOpacity="0.2" />
+        <path d="M5.5 0.5V11.5M10.5 0.5V11.5M0.5 6H15.5" stroke="currentColor" strokeOpacity="0.45" strokeWidth="0.8" />
+      </svg>
+      <span className="card-last4">{number.slice(-4)}</span>
       <em>VISA</em>
     </span>
   )
@@ -548,7 +682,7 @@ export function CardList() {
         const availableCredit = card.creditLimit ? Math.max(0, card.creditLimit - card.amount) : null
         return (
           <li key={card.id} className="row card-row">
-            <BankCard kind={card.kind} frozen={card.frozen} />
+            <BankCard kind={card.kind} number={card.number} frozen={card.frozen} />
             <span className="row-text">
               <b>{lang === 'ar' ? card.nameAr[brand] : card.name[brand]}</b>
               <span>
@@ -646,6 +780,7 @@ export function TransactionTable() {
   if (dataState === 'empty') return <EmptyStateNotice message={uiText[lang].emptyTransactions} />
   return (
     <table className="table">
+      <caption className="sr-only">{uiText[lang].recentTransactions}</caption>
       <thead>
         <tr>
           <th>{uiText[lang].merchant}</th>
@@ -666,10 +801,19 @@ export function TransactionTable() {
               onClick={() => setActiveModal({ type: 'transaction', tx: item })}
             >
               <td>
-                <span className="merchant">
-                  <Icon name={item.icon} size={22} />
-                  {lang === 'ar' && item.partyAr ? item.partyAr : item.party}
-                </span>
+                <button
+                  type="button"
+                  className="merchant table-row-btn"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setActiveModal({ type: 'transaction', tx: item })
+                  }}
+                >
+                  <span className="merchant-icon-well">
+                    <Icon name={item.icon} size={18} />
+                  </span>
+                  <span>{lang === 'ar' && item.partyAr ? item.partyAr : item.party}</span>
+                </button>
               </td>
               <td>{item.detail[brand][lang]}</td>
               <td>{item.category[lang]}</td>

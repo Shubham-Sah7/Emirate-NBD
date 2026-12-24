@@ -1,32 +1,26 @@
-# React + TypeScript + Vite
+# Emirates NBD and Emirates Islamic dashboards
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A banking dashboard redesign for two brands, on mobile and desktop, in English and Arabic (right to left). Both brands share one component library and one set of design tokens.
 
-Currently, two official plugins are available:
+This is a design assignment. Customer names, balances, transactions and offers are sample content.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run it
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open http://localhost:5174. Use the bar at the top to change the brand, screen size and language, or to open the component library.
+
+`npm run build` writes the finished site to `dist/`.
+
+## What is in the repo
+
+| Folder | Contents |
+| --- | --- |
+| `dashboards/` | The main app: dashboards, components, states and design tokens |
+| `dashboards/figma-plugin/` | Figma plugin that builds the design system and screens |
+| `dashboards-arabic/` | A separate Arabic version of the four dashboards, with exported images |
+| `emirates-islamic-desktop/` | An earlier Emirates Islamic desktop version |
+| `docs/` | Design rationale, UX foundation and developer handoff |

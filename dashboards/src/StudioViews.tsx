@@ -638,6 +638,7 @@ export function ComponentsLibraryView({
       <DashboardStateProvider brand={brand} hidden={hidden} toggleHidden={onToggleHidden} lang={lang} dataState="ready">
         <div
           className="theme ds-sections"
+          data-brand={brand}
           dir={lang === 'ar' ? 'rtl' : 'ltr'}
           style={themeVariables(brand, lang)}
         >
@@ -1255,6 +1256,7 @@ export function InteractionStatesView({
       >
         <div
           className="theme ds-sections"
+          data-brand={brand}
           dir={lang === 'ar' ? 'rtl' : 'ltr'}
           style={themeVariables(brand, lang)}
         >
