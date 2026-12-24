@@ -38,6 +38,10 @@ export default function App() {
   const [view, setView] = useState<View>(pick('view', ['ios', 'full', 'desktop', 'all']))
 
   useEffect(() => {
+    const iconSvg = brand === 'ei' ? '/favicon-ei.svg?v=3' : '/favicon.svg?v=3'
+    const iconPng = brand === 'ei' ? '/favicon-ei.png?v=3' : '/favicon-enbd.png?v=3'
+    document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', iconSvg)
+    document.querySelector<HTMLLinkElement>('link[rel="alternate icon"]')?.setAttribute('href', iconPng)
     const next = new URLSearchParams({ brand, lang, view })
     if (!showToolbar) next.set('toolbar', 'off')
     window.history.replaceState(null, '', `?${next}`)

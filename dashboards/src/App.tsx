@@ -40,6 +40,7 @@ function useScreenScale() {
   return scale
 }
 
+/* Used by the section tabs, which are commented out in the toolbar below.
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'dashboards', label: 'Dashboards' },
   { id: 'brand', label: 'Brand Guide' },
@@ -49,11 +50,13 @@ const SECTIONS: { id: Section; label: string }[] = [
   { id: 'patterns', label: 'RTL & Grid' },
   { id: 'rationale', label: 'System Docs' },
 ]
+*/
 
 const OPTIONS: { id: DesignOption; label: string }[] = [
   { id: 'original', label: 'Original' },
   { id: 'bold', label: 'Bold' },
-  { id: 'compare', label: 'Side by side' },
+  // Hidden for now. Uncomment to bring the button back.
+  // { id: 'compare', label: 'Side by side' },
 ]
 
 const FOUR_SCREENS: { key: ScreenKey; label: string; brand: Brand; mode: 'mobile' | 'desktop' }[] = [
@@ -130,11 +133,10 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
-    if (favicon) {
-      favicon.type = brand === 'ei' ? 'image/svg+xml' : 'image/png'
-      favicon.href = brand === 'ei' ? '/favicon-ei.svg' : '/favicon-enbd.png'
-    }
+    const iconSvg = brand === 'ei' ? '/favicon-ei.svg?v=3' : '/favicon.svg?v=3'
+    const iconPng = brand === 'ei' ? '/favicon-ei.png?v=3' : '/favicon-enbd.png?v=3'
+    document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', iconSvg)
+    document.querySelector<HTMLLinkElement>('link[rel="alternate icon"]')?.setAttribute('href', iconPng)
     const next = new URLSearchParams(window.location.search)
     next.set('section', section)
     next.set('brand', brand)
@@ -182,6 +184,7 @@ export default function App() {
     >
       {showToolbar && (
         <header className="studio-toolbar">
+          {/* Section tabs hidden for now. Uncomment this and SECTIONS above to bring them back.
           <nav className="studio-tabs" aria-label="Workspace sections">
             {SECTIONS.map((s) => (
               <button
@@ -195,6 +198,7 @@ export default function App() {
               </button>
             ))}
           </nav>
+          */}
 
           <div className="studio-controls">
             {section === 'dashboards' ? (
@@ -276,6 +280,7 @@ export default function App() {
                   ))}
                 </div>
 
+                {/* Hide AED button hidden for now. The eye icon on the balance does the same job.
                 <button
                   type="button"
                   className={`studio-privacy-btn ${hidden ? 'is-active' : ''}`}
@@ -283,6 +288,7 @@ export default function App() {
                 >
                   {hidden ? 'Show AED' : 'Hide AED'}
                 </button>
+                */}
               </>
             ) : (
               section !== 'rationale' && (
