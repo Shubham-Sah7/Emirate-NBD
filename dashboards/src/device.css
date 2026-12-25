@@ -1,7 +1,7 @@
 /* On a real phone the app is the screen: no drawn phone, no fake status bar, no rows of preview buttons. */
 .real-phone, .real-phone body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .real-phone .view-ios { min-height: 0; display: block; }
-.real-phone .phone { width: 100%; max-width: 600px; height: 100vh; height: 100dvh; margin: 0 auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.real-phone .phone { box-sizing: border-box; width: 100%; max-width: 600px; height: 100vh; height: 100dvh; margin: 0 auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
 .real-phone .phone :is(.side, .island), .real-phone .home-indicator { display: none; }
 .real-phone .phone-screen { border-radius: 0; }
 .real-phone .status-bar { height: calc(env(safe-area-inset-top) + 8px); padding: 0; }
@@ -13,14 +13,22 @@
 .real-phone .has-motion .modal-card { max-height: 88%; }
 .real-phone input { font-size: 16px; } /* below 16px iPhones zoom the page on focus */
 
-/* Preview options wait behind a small handle at the edge */
-.peek { position: fixed; z-index: 90; top: 58%; inset-inline-end: 0; width: 28px; height: 56px; padding: 0; border: 0; background: none; display: grid; place-items: center end; }
-.peek::before { content: ''; width: 5px; height: 40px; margin-inline-end: 3px; border-radius: 3px; background: rgb(110 118 132 / .55); }
+/* A slim bar above the app, never over it, opens the design options */
+.switch-bar { height: calc(env(safe-area-inset-top) + 44px); padding: env(safe-area-inset-top) 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #14181F; color: #C9CED8; font: 500 13px/20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.switch-bar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switch-bar button { position: relative; flex: none; height: 28px; padding: 0 12px; border: 0; border-radius: 14px; background: #fff; color: #14181F; font: inherit; font-weight: 600; }
+.switch-bar button::after { content: ''; position: absolute; inset: -8px; }
+.real-phone.has-switch .phone { height: calc(100vh - 44px); height: calc(100dvh - env(safe-area-inset-top) - 44px); }
+.real-phone.has-switch .status-bar { height: 8px; }
+.real-phone.has-switch .phone .island-live { top: 8px; }
+.switch-head { width: 100%; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; color: #14181F; font: 600 17px/24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+.switch-head h2 { margin: 0; font: inherit; }
+.switch-head button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: end; }
 .peek-shade { position: fixed; z-index: 91; inset: 0; border: 0; background: rgb(10 14 22 / .45); animation: fade-in .2s; }
-.studio-toolbar.is-sheet { position: fixed; z-index: 92; inset: auto 0 0; top: auto; padding: 20px 16px calc(env(safe-area-inset-bottom) + 20px); border-radius: 24px 24px 0 0; background: #fff; animation: sheet-up .4s cubic-bezier(.22, 1, .36, 1); }
+.studio-toolbar.is-sheet { flex-direction: column; gap: 0; position: fixed; z-index: 92; inset: auto 0 0; top: auto; padding: 12px 16px calc(env(safe-area-inset-bottom) + 20px); border-radius: 24px 24px 0 0; background: #fff; animation: sheet-up .4s cubic-bezier(.22, 1, .36, 1); }
 .studio-toolbar.is-sheet .studio-controls { display: grid; gap: 12px; }
 .studio-toolbar.is-sheet .toggle { width: 100%; }
-.studio-toolbar.is-sheet .toggle button { flex: 1; min-height: 44px; }
+.studio-toolbar.is-sheet .toggle button { flex: 1; min-height: 44px; justify-content: center; text-align: center; }
 
 /* The folded header says two things: how much, and Send */
 .o-balance .o-send { top: 12px; inset-inline-end: 12px; min-height: 40px; padding: 0 22px; border-radius: 20px; }
@@ -31,13 +39,13 @@
 .phone .has-motion:not(.bold) .status-bar { position: relative; z-index: 2; box-shadow: 0 2px 0 var(--fx-top); }
 
 /* Short screens: keep "slide to send" in reach */
-@media (max-height: 760px) {
+@media (max-height: 804px) {
   .real-phone .flow-keys button { height: 44px; }
   .real-phone .flow-amount output { font-size: 48px; line-height: 54px; }
   .real-phone .flow-payees span { width: 48px; height: 48px; }
   .real-phone .flow-from { margin-top: 10px; }
 }
-@media (max-height: 700px) {
+@media (max-height: 744px) {
   .real-phone .flow-chips { display: none; }
   .real-phone .flow-keys button { height: 40px; }
   .real-phone .flow-head { min-height: 40px; }
@@ -168,3 +176,7 @@
 /* Emirates Islamic: one purple from the clock down to the balance card, with no line between them */
 [data-brand='ei'] .mobile-header { background: #5A2870; }
 .mobile .b-hero-bg { inset-inline: -1px; }
+@media (max-height: 690px) {
+  .real-phone .flow-amount output { font-size: 40px; line-height: 42px; }
+  .real-phone .flow-from { margin-top: 8px; }
+}

@@ -105,7 +105,8 @@ export default function App() {
   const scale = useScreenScale()
   useEffect(() => {
     document.documentElement.classList.toggle('real-phone', realPhone)
-    const bar = document.querySelector('.status-bar')
+    document.documentElement.classList.toggle('has-switch', realPhone && showToolbar)
+    const bar = document.querySelector(realPhone && showToolbar ? '.switch-bar' : '.status-bar')
     if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(bar).backgroundColor)
   }, [realPhone, brand, option, view])
 
@@ -209,13 +210,22 @@ export default function App() {
       dataState={dataState}
     >
       {showToolbar && realPhone && (
-        <button type="button" className="peek" aria-label="Preview options" onClick={() => setPeek(true)} />
+        <div className="switch-bar">
+          <span>{brand === 'ei' ? 'Emirates Islamic' : 'Emirates NBD'} · {option === 'bold' ? 'Bold' : 'Original'}</span>
+          <button type="button" aria-expanded={peek} onClick={() => setPeek(true)}>Switch design</button>
+        </div>
       )}
       {realPhone && peek && (
         <button type="button" className="peek-shade" aria-label="Close preview options" onClick={() => setPeek(false)} />
       )}
       {showToolbar && (!realPhone || peek) && (
         <header className={`studio-toolbar${realPhone ? ' is-sheet' : ''}`}>
+          {realPhone && (
+            <div className="switch-head">
+              <h2>Switch design</h2>
+              <button type="button" onClick={() => setPeek(false)}>Done</button>
+            </div>
+          )}
           {/* Section tabs hidden for now. Uncomment this and SECTIONS above to bring them back.
           <nav className="studio-tabs" aria-label="Workspace sections">
             {SECTIONS.map((s) => (
@@ -252,7 +262,7 @@ export default function App() {
                       onClick={() => selectScreen(item.key)}
                       title={`Shortcut: ${idx + 1}`}
                     >
-                      {item.label}
+                      {realPhone ? (item.key === 'ei-ios' ? 'Emirates Islamic' : 'Emirates NBD') : item.label}
                     </button>
                   ))}
                   {!realPhone && (
