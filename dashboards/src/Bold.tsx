@@ -9,7 +9,7 @@ import {
   SearchField,
   SkeletonRows,
   ToastBanner,
-  TransactionList,
+  TransactionStatus,
   TransactionTable,
 } from './components'
 import { useDashboard, type NavDestination } from './DashboardStateContext'
@@ -18,6 +18,7 @@ import {
   cashFlowMonths,
   customer,
   initialOffers,
+  initialTransactions,
   uiText,
   wealthServiceLinks,
   type CardItem,
@@ -46,6 +47,11 @@ const copy = {
     wealth: 'Wealth and services',
     moneyIn: 'Money in',
     moneyOut: 'Money out',
+    inDec: 'December in',
+    outDec: 'December out',
+    creditLeft: 'Card credit left',
+    limit: 'Limit',
+    byCategory: 'Where December went',
     search: 'Search',
     close: 'Close search',
     show: 'Show balances',
@@ -63,6 +69,11 @@ const copy = {
     wealth: 'الثروات والخدمات',
     moneyIn: 'الوارد',
     moneyOut: 'الصادر',
+    inDec: 'الوارد هذا الشهر',
+    outDec: 'الصادر هذا الشهر',
+    creditLeft: 'الائتمان المتاح',
+    limit: 'الحد',
+    byCategory: 'مصروفات ديسمبر حسب الفئة',
     search: 'بحث',
     close: 'إغلاق البحث',
     show: 'إظهار الأرصدة',
@@ -134,6 +145,78 @@ function HeroActions() {
   )
 }
 
+function HeroStats() {
+  const { lang, cards, dataState } = useDashboard()
+  if (dataState !== 'ready') return null
+  const month = cashFlowMonths[cashFlowMonths.length - 1]
+  const credit = cards.find((c) => c.kind === 'credit')
+  const stats = [
+    { label: copy[lang].inDec, value: month.inVal },
+    { label: copy[lang].outDec, value: month.outVal },
+    { label: copy[lang].creditLeft, value: Math.max(0, (credit?.creditLimit ?? 0) - (credit?.amount ?? 0)) },
+  ]
+  return (
+    <dl className="b-stats">
+      {stats.map((item) => (
+        <div key={item.label}>
+          <dt>{item.label}</dt>
+          <dd><Amount value={item.value} /></dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/* December's completed and pending spending. It adds up to the month's money out. */
+const spending = initialTransactions
+  .filter((t) => t.amount < 0 && t.status !== 'Declined')
+  .map((t) => ({ category: t.category, icon: t.icon, amount: -t.amount }))
+  .sort((a, b) => b.amount - a.amount)
+
+function Categories() {
+  const { lang } = useDashboard()
+  return (
+    <div className="b-categories">
+      <h3>{copy[lang].byCategory}</h3>
+      <ul>
+        {spending.map((item) => (
+          <li key={item.category.en}>
+            <Icon name={item.icon} size={24} />
+            <span>{item.category[lang]}</span>
+            <Amount value={item.amount} />
+            <i><i style={{ width: `${(item.amount / spending[0].amount) * 100}%` }} /></i>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Activity() {
+  const { transactions, lang, dataState, setActiveModal } = useDashboard()
+  if (dataState === 'loading') return <SkeletonRows rows={3} />
+  if (dataState === 'empty') return <EmptyStateNotice message={uiText[lang].emptyTransactions} />
+  return (
+    <ul className="b-activity">
+      {transactions.slice(0, 6).map((t) => (
+        <li key={t.id}>
+          <button type="button" onClick={() => setActiveModal({ type: 'transaction', tx: t })}>
+            <span className="tile"><Icon name={t.icon} /></span>
+            <span className="b-activity-name">
+              <b>{lang === 'ar' && t.partyAr ? t.partyAr : t.party}</b>
+              <span>{t.category[lang]} · {t.date[lang]}</span>
+            </span>
+            <span className="b-activity-end">
+              <Amount value={t.amount} signed declined={t.status === 'Declined'} />
+              {t.status !== 'Completed' && <TransactionStatus status={t.status} />}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function DueBanner() {
   const { lang, cards, dataState, setActiveModal } = useDashboard()
   const credit = cards.find((c) => c.kind === 'credit')
@@ -183,6 +266,12 @@ function CardFace({ card }: { card: CardItem }) {
         <b>{lang === 'ar' ? card.nameAr[brand] : card.name[brand]}</b>
         <bdi dir="ltr">{card.number}</bdi>
       </span>
+      {card.creditLimit && (
+        <span className="b-usage">
+          <i><i style={{ width: `${Math.min(100, (card.amount / card.creditLimit) * 100)}%` }} /></i>
+          <span>{copy[lang].limit} <Amount value={card.creditLimit} /></span>
+        </span>
+      )}
       <span className="b-card-bottom">
         <span>
           {card.frozen ? uiText[lang].frozen : `${card.label[lang]} · ${card.detail[brand][lang]}`}
@@ -220,7 +309,8 @@ function CashFlow() {
       {dataState !== 'ready' ? (
         dataState === 'loading' ? <SkeletonRows rows={3} /> : <EmptyStateNotice message={uiText[lang].emptyTransactions} />
       ) : (
-        <>
+        <div className="b-flow-body">
+          <div className="b-flow-chart">
           <dl>
             <div>
               <dt><i className="is-in" />{copy[lang].moneyIn}</dt>
@@ -241,7 +331,9 @@ function CashFlow() {
               </button>
             ))}
           </div>
-        </>
+          </div>
+          <Categories />
+        </div>
       )}
     </section>
   )
@@ -362,6 +454,7 @@ export function BoldMobile({ previewOnly = false }: { previewOnly?: boolean }) {
               <p className="b-greeting">{uiText[lang].greeting(customer.name[lang])}</p>
               <Balance />
               <HeroActions />
+              <HeroStats />
             </>
           )}
         </header>
@@ -380,7 +473,7 @@ export function BoldMobile({ previewOnly = false }: { previewOnly?: boolean }) {
             <CashFlow />
             <section className="b-panel">
               <Heading title={copy[lang].transactions} target="accounts" />
-              <TransactionList limit={6} />
+              <Activity />
             </section>
             <Offer />
             <section>
@@ -444,6 +537,7 @@ export function BoldDesktop({ previewOnly = false }: { previewOnly?: boolean }) 
               <p className="b-greeting">{uiText[lang].greeting(customer.name[lang])}</p>
               <Balance />
               <HeroActions />
+              <HeroStats />
             </div>
             <Cards />
           </div>
