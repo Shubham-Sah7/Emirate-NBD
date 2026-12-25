@@ -53,13 +53,10 @@
 .has-motion .tab-bar[data-scrub] [data-near] .tab-pill { translate: 0 -3px; scale: 1.12; }
 .has-motion .tab-pill { transition: translate .3s var(--ease-pop), scale .3s var(--ease-pop); }
 
-/* The bank card travels from its row into the header */
-.o-fly { flex: none; display: flex; transform-origin: 0 0; will-change: transform; }
-.o-pocket > :not(.o-fly) { opacity: var(--out, 1); }
 
 /* Rows sink back a little as they slip under the header */
 @supports (animation-timeline: view()) {
-  .phone .has-motion:not(.bold) :is(.quick-send-bar, .account-bento-grid > li) { animation: sink linear forwards; animation-timeline: view(block 126px 0px); animation-range: exit 0% exit 100%; }
-  .phone .has-motion:not(.bold) :is(.sheet .tx-day-group li, .on-page .rows > li) { animation: sink linear forwards; animation-timeline: view(block 190px 0px); animation-range: exit 0% exit 100%; }
+  .phone .has-motion:not(.bold) :is(.quick-send-bar, .account-bento-grid > li) { animation: sink linear forwards; animation-timeline: view(block 82px 0px); animation-range: exit 0% exit 100%; }
+  .phone .has-motion:not(.bold) :is(.sheet .tx-day-group li, .on-page .rows > li) { animation: sink linear forwards; animation-timeline: view(block 82px 0px); animation-range: exit 0% exit 100%; }
   @keyframes sink { to { scale: .94; opacity: .25; } }
 }

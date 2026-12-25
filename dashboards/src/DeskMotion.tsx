@@ -33,6 +33,8 @@ export function GlideNav({ className, children, watch }: { className: string; ch
     home()
     const size = new ResizeObserver(home)
     size.observe(nav)
+    // A tab changes width when its bold font arrives, so watch the tabs as well
+    nav.querySelectorAll('button').forEach((b) => size.observe(b))
     nav.addEventListener('pointerover', over)
     nav.addEventListener('pointerleave', home)
     return () => {

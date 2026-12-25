@@ -55,6 +55,17 @@ export const uiText = {
     logout: 'Log out',
     frozen: 'Frozen',
     backHome: 'Back to Home',
+    dismissOffer: 'Dismiss offer',
+    closeSearch: 'Close search',
+    customizeTitle: 'Prioritise Quick Actions',
+    customizeSubtitle: 'Urgent payments due appear first automatically. Toggle up to 5 shortcuts for your dashboard:',
+    done: 'Done',
+    active: 'Active',
+    add: 'Add',
+    fromAccount: 'From account',
+    recipientBiller: 'Recipient / Biller',
+    amountAed: 'Amount (AED)',
+    sendPrefix: 'Send AED',
     sessionLocked: 'Session locked safely',
     emptyAccounts: 'No active deposit accounts linked.',
     emptyCards: 'No cards linked yet.',
@@ -75,6 +86,7 @@ export const uiText = {
     inflowLabel: 'Inflow',
     outflowLabel: 'Outflow',
     syncedBadge: 'All accounts synced',
+    syncedShort: 'Synced',
     amountHidden: 'Amount hidden',
     profileTitle: 'Customer Profile',
     profileAriaLabel: 'Profile and account settings',
@@ -128,6 +140,17 @@ export const uiText = {
     logout: 'تسجيل الخروج',
     frozen: 'مجمّدة',
     backHome: 'العودة للرئيسية',
+    dismissOffer: 'إخفاء العرض',
+    closeSearch: 'إغلاق البحث',
+    customizeTitle: 'ترتيب الإجراءات السريعة',
+    customizeSubtitle: 'تظهر المدفوعات المستحقة العاجلة أولاً تلقائياً. اختر حتى 5 اختصارات للوحة الرئيسية:',
+    done: 'تم',
+    active: 'مفعّل',
+    add: 'إضافة',
+    fromAccount: 'من الحساب',
+    recipientBiller: 'المستفيد / المفوتر',
+    amountAed: 'المبلغ (د.إ)',
+    sendPrefix: 'تحويل د.إ',
     sessionLocked: 'تم قفل الجلسة بأمان',
     emptyAccounts: 'لا توجد حسابات إيداع نشطة مرتبطة.',
     emptyCards: 'لا توجد بطاقات مرتبطة حتى الآن.',
@@ -148,6 +171,7 @@ export const uiText = {
     inflowLabel: 'الوارد',
     outflowLabel: 'الصادر',
     syncedBadge: 'الحسابات محدثة',
+    syncedShort: 'محدثة',
     amountHidden: 'المبلغ مخفي',
     profileTitle: 'الملف الشخصي',
     profileAriaLabel: 'الملف الشخصي وإعدادات الحساب',
@@ -471,43 +495,54 @@ export const cashFlowMonths: {
 export interface BeneficiaryItem {
   id: string
   name: string
+  nameAr: string
   short: Record<Lang, string>
   bank: string
+  bankAr: string
   iban: string
   type: 'Local' | 'Utility' | 'International'
   avatar: string
 }
 
 export const beneficiaries: BeneficiaryItem[] = [
-  { id: 'ben-1', name: 'Sara Ahmed', short: { en: 'Sara', ar: 'سارة' }, bank: 'Emirates NBD', iban: 'AE81 0260 •••• 4102', type: 'Local', avatar: '/payees/sara.jpg' },
-  { id: 'ben-2', name: 'DEWA Utility', short: { en: 'DEWA', ar: 'ديوا' }, bank: 'Dubai Electricity & Water', iban: 'Account #209184712', type: 'Utility', avatar: '/payees/dewa.png' },
-  { id: 'ben-3', name: 'Omar Al Mansoor', short: { en: 'Omar', ar: 'عمر' }, bank: 'Abu Dhabi Commercial Bank', iban: 'AE33 0030 •••• 8819', type: 'Local', avatar: '/payees/omar.jpg' },
-  { id: 'ben-4', name: 'Rahul Mehta', short: { en: 'Rahul', ar: 'راهول' }, bank: 'Mashreq', iban: 'AE07 0330 •••• 5526', type: 'Local', avatar: '/payees/rahul.jpg' },
-  { id: 'ben-5', name: 'Arjun Nair', short: { en: 'Arjun', ar: 'أرجون' }, bank: 'Emirates Islamic', iban: 'AE46 0340 •••• 7093', type: 'Local', avatar: '/payees/arjun.jpg' },
+  { id: 'ben-1', name: 'Sara Ahmed', nameAr: 'سارة أحمد', short: { en: 'Sara', ar: 'سارة' }, bank: 'Emirates NBD', bankAr: 'بنك الإمارات دبي الوطني', iban: 'AE81 0260 •••• 4102', type: 'Local', avatar: '/payees/sara.jpg' },
+  { id: 'ben-2', name: 'DEWA Utility', nameAr: 'هيئة كهرباء ومياه دبي (ديوا)', short: { en: 'DEWA', ar: 'ديوا' }, bank: 'Dubai Electricity & Water', bankAr: 'كهرباء ومياه دبي', iban: 'Account #209184712', type: 'Utility', avatar: '/payees/dewa.png' },
+  { id: 'ben-3', name: 'Omar Al Mansoor', nameAr: 'عمر المنصور', short: { en: 'Omar', ar: 'عمر' }, bank: 'Abu Dhabi Commercial Bank', bankAr: 'بنك أبوظبي التجاري', iban: 'AE33 0030 •••• 8819', type: 'Local', avatar: '/payees/omar.jpg' },
+  { id: 'ben-4', name: 'Rahul Mehta', nameAr: 'راهول ميهتا', short: { en: 'Rahul', ar: 'راهول' }, bank: 'Mashreq', bankAr: 'بنك المشرق', iban: 'AE07 0330 •••• 5526', type: 'Local', avatar: '/payees/rahul.jpg' },
+  { id: 'ben-5', name: 'Arjun Nair', nameAr: 'أرجون ناير', short: { en: 'Arjun', ar: 'أرجون' }, bank: 'Emirates Islamic', bankAr: 'الإمارات الإسلامي', iban: 'AE46 0340 •••• 7093', type: 'Local', avatar: '/payees/arjun.jpg' },
 ]
 
 export interface ApprovalItem {
   id: string
   title: string
+  titleAr: string
   detail: string
+  detailAr: string
   amount: string
   status: 'Awaiting 2FA' | 'Review'
+  statusAr: string
 }
 
 export const pendingApprovals: ApprovalItem[] = [
   {
     id: 'app-1',
     title: 'Standing Order — Al Noor Properties',
+    titleAr: 'أمر دفع دائم — عقارات النور',
     detail: 'Monthly rent transfer · Scheduled 1 Jan',
+    detailAr: 'تحويل الإيجار الشهري · مجدول 1 يناير',
     amount: 'AED 8,500.00',
     status: 'Awaiting 2FA',
+    statusAr: 'بانتظار التحقق',
   },
   {
     id: 'app-2',
     title: 'New Beneficiary Activation',
+    titleAr: 'تفعيل مستفيد جديد',
     detail: 'Omar Al Mansoor · Cooling-off ends in 2h',
+    detailAr: 'عمر المنصور · تنتهي مهلة التفعيل خلال ساعتين',
     amount: 'Verify OTP',
     status: 'Review',
+    statusAr: 'مراجعة',
   },
 ]
 
@@ -535,33 +570,33 @@ export const ALL_QUICK_ACTIONS: QuickActionDef[] = [
   { id: 'qa-fx', label: { en: 'FX rates', ar: 'صرف العملات' }, icon: 'currency_exchange', target: 'wealth' },
 ]
 
-export const wealthProducts: Record<Brand, { title: string; detail: string; value: string; change: string }[]> = {
+export const wealthProducts: Record<Brand, { title: string; titleAr: string; detail: string; detailAr: string; value: string; change: string }[]> = {
   enbd: [
-    { title: 'Global Equity Growth Fund', detail: 'USD Balanced ETF Portfolio', value: 'AED 64,200.00', change: '+5.8%' },
-    { title: 'UAE Blue Chip Direct', detail: 'DFM & ADX Equities', value: 'AED 28,900.00', change: '+3.1%' },
-    { title: 'Fixed Deposit 12M', detail: '4.40% p.a. · Matures Aug 2027', value: 'AED 50,000.00', change: '+4.4%' },
+    { title: 'Global Equity Growth Fund', titleAr: 'صندوق نمو الأسهم العالمية', detail: 'USD Balanced ETF Portfolio', detailAr: 'محفظة صناديق المؤشرات المتوازنة', value: 'AED 64,200.00', change: '+5.8%' },
+    { title: 'UAE Blue Chip Direct', titleAr: 'الأسهم الإماراتية القيادية', detail: 'DFM & ADX Equities', detailAr: 'أسهم سوق دبي المالي وأبوظبي', value: 'AED 28,900.00', change: '+3.1%' },
+    { title: 'Fixed Deposit 12M', titleAr: 'وديعة ثابتة 12 شهراً', detail: '4.40% p.a. · Matures Aug 2027', detailAr: '4.40% سنوياً · تستحق أغسطس 2027', value: 'AED 50,000.00', change: '+4.4%' },
   ],
   ei: [
-    { title: 'Global Shariah Equity Fund', detail: 'AAOIFI-screened equities', value: 'AED 64,200.00', change: '+5.4%' },
-    { title: 'UAE Sukuk Income Pool', detail: 'Investment-grade sovereign sukuk', value: 'AED 32,400.00', change: '+4.1%' },
-    { title: 'Wakala Term Deposit 12M', detail: 'Expected profit 4.25% p.a.', value: 'AED 50,000.00', change: '+4.25%' },
+    { title: 'Global Shariah Equity Fund', titleAr: 'صندوق الأسهم العالمية المتوافق مع الشريعة', detail: 'AAOIFI-screened equities', detailAr: 'أسهم مجازة وفق معايير أيوفي', value: 'AED 64,200.00', change: '+5.4%' },
+    { title: 'UAE Sukuk Income Pool', titleAr: 'محفظة دخل الصكوك الإماراتية', detail: 'Investment-grade sovereign sukuk', detailAr: 'صكوك سيادية ذات تصنيف ائتماني مرتفع', value: 'AED 32,400.00', change: '+4.1%' },
+    { title: 'Wakala Term Deposit 12M', titleAr: 'وديعة الوكالة لأجل 12 شهراً', detail: 'Expected profit 4.25% p.a.', detailAr: 'الربح المتوقع 4.25% سنوياً', value: 'AED 50,000.00', change: '+4.25%' },
   ],
 }
 
-export const serviceCatalog: Record<Brand, { id: string; title: string; detail: string; icon: string }[]> = {
+export const serviceCatalog: Record<Brand, { id: string; title: string; titleAr: string; detail: string; detailAr: string; icon: string }[]> = {
   enbd: [
-    { id: 'srv-1', title: 'Update Emirates ID', detail: 'Expires in 30 days · Instant UAE Pass', icon: 'description' },
-    { id: 'srv-2', title: 'Statements & Letters', detail: 'IBAN certificate, liability & balance letters', icon: 'mail' },
-    { id: 'srv-3', title: 'Loans & Auto Finance', detail: 'Pre-approved limit up to AED 350,000', icon: 'real_estate_agent' },
-    { id: 'srv-4', title: 'Foreign Exchange', detail: 'Preferential AED ↔ USD / EUR / GBP rates', icon: 'currency_exchange' },
-    { id: 'srv-5', title: 'Travel Notice & Limits', detail: 'Configure overseas card usage & ATM caps', icon: 'shield' },
+    { id: 'srv-1', title: 'Update Emirates ID', titleAr: 'تحديث الهوية الإماراتية', detail: 'Expires in 30 days · Instant UAE Pass', detailAr: 'تنتهي خلال 30 يوماً · عبر الهوية الرقمية', icon: 'description' },
+    { id: 'srv-2', title: 'Statements & Letters', titleAr: 'كشوف الحساب والشهادات', detail: 'IBAN certificate, liability & balance letters', detailAr: 'شهادة آيبان وخطابات المديونية والرصيد', icon: 'mail' },
+    { id: 'srv-3', title: 'Loans & Auto Finance', titleAr: 'القروض وتمويل السيارات', detail: 'Pre-approved limit up to AED 350,000', detailAr: 'موافقة مسبقة حتى 350,000 درهم', icon: 'real_estate_agent' },
+    { id: 'srv-4', title: 'Foreign Exchange', titleAr: 'صرف العملات الأجنبية', detail: 'Preferential AED ↔ USD / EUR / GBP rates', detailAr: 'أسعار تفضيلية مقابل الدولار واليورو والإسترليني', icon: 'currency_exchange' },
+    { id: 'srv-5', title: 'Travel Notice & Limits', titleAr: 'إشعار السفر وحدود البطاقة', detail: 'Configure overseas card usage & ATM caps', detailAr: 'إدارة استخدام البطاقة دولياً وسقوف الصراف', icon: 'shield' },
   ],
   ei: [
-    { id: 'srv-1', title: 'Update Emirates ID', detail: 'Expires in 30 days · Instant UAE Pass', icon: 'description' },
-    { id: 'srv-2', title: 'Statements & Letters', detail: 'IBAN certificate & Shariah product letters', icon: 'mail' },
-    { id: 'srv-3', title: 'Personal & Auto Finance', detail: 'Shariah-compliant Murabaha financing', icon: 'real_estate_agent' },
-    { id: 'srv-4', title: 'Foreign Exchange', detail: 'Instant spot FX across 18 currencies', icon: 'currency_exchange' },
-    { id: 'srv-5', title: 'Travel & Card Controls', detail: 'Configure overseas covered card usage', icon: 'shield' },
+    { id: 'srv-1', title: 'Update Emirates ID', titleAr: 'تحديث الهوية الإماراتية', detail: 'Expires in 30 days · Instant UAE Pass', detailAr: 'تنتهي خلال 30 يوماً · عبر الهوية الرقمية', icon: 'description' },
+    { id: 'srv-2', title: 'Statements & Letters', titleAr: 'كشوف الحساب والشهادات', detail: 'IBAN certificate & Shariah product letters', detailAr: 'شهادة آيبان وشهادات المنتجات الإسلامية', icon: 'mail' },
+    { id: 'srv-3', title: 'Personal & Auto Finance', titleAr: 'التمويل الشخصي وتمويل السيارات', detail: 'Shariah-compliant Murabaha financing', detailAr: 'تمويل بالمرابحة متوافق مع الشريعة', icon: 'real_estate_agent' },
+    { id: 'srv-4', title: 'Foreign Exchange', titleAr: 'صرف العملات الأجنبية', detail: 'Instant spot FX across 18 currencies', detailAr: 'تحويل فوري عبر 18 عملة عالمية', icon: 'currency_exchange' },
+    { id: 'srv-5', title: 'Travel & Card Controls', titleAr: 'ضوابط السفر والبطاقات', detail: 'Configure overseas covered card usage', detailAr: 'إدارة استخدام البطاقة المغطاة أثناء السفر', icon: 'shield' },
   ],
 }
 

@@ -35,12 +35,6 @@
 .has-motion .b-card.is-credit { box-shadow: 0 -8px 24px -12px color-mix(in srgb, var(--b-ink) 45%, transparent); }
 
 /* The bank card keeps a place under the header after the full card has gone by */
-.b-pocket { position: absolute; z-index: -1; inset-inline: 16px; top: 88px; height: 84px; padding: 28px 8px 0 18px; display: flex; align-items: center; gap: 12px; border-radius: 0 0 var(--b-r) var(--b-r); background: linear-gradient(100deg, oklch(from var(--b-raised) calc(l + .07) c h), var(--b-raised)); box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--b-ink) 60%, transparent); color: #fff; opacity: 0; visibility: hidden; }
-[dir='rtl'] .b-pocket { padding: 28px 18px 0 8px; }
-.b-pocket[data-pinned] { pointer-events: auto; }
-.b-pocket-copy { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
-.b-pocket-copy .amount { display: block; width: fit-content; font-size: 19px; line-height: 24px; font-weight: 800; }
-.b-pocket button { min-height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; color: var(--b-ink); font-size: 14px; font-weight: 800; }
 
 /* The offer drifts as it passes */
 @supports (animation-timeline: view()) {
@@ -95,9 +89,11 @@
 .flow-keys button:active { background: var(--b-tint); transition-duration: 0s, .15s; }
 .flow-keys svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-.slide { --p: 0; --d: 1; position: relative; height: 64px; border-radius: 32px; overflow: hidden; background: var(--b-ink); color: #fff; container-type: inline-size; transition: opacity .3s; touch-action: none; }
+.slide { --p: 0; --d: 1; position: relative; height: 64px; border-radius: 32px; overflow: hidden; background: var(--b-ink); color: #fff; container-type: inline-size; transition: background .3s, color .3s; touch-action: none; }
 [dir='rtl'] .slide { --d: -1; }
-.slide[data-off] { opacity: .45; }
+.slide[data-off] { background: var(--b-tint); color: var(--color-text-primary); }
+.slide[data-off] .slide-label { opacity: .82; }
+.slide[data-off] button { opacity: .72; }
 .slide-fill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p)); background: var(--b-raised); transition: transform .45s var(--ease); }
 [dir='rtl'] .slide-fill { transform-origin: 100% 50%; }
 .slide-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 800; opacity: calc(1 - 1.6 * var(--p)); }

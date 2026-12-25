@@ -42,41 +42,49 @@ export function SubScreenShell({
 }
 
 export function TransferSubScreen() {
-  const { accounts, beneficiaries: _unused, submitTransfer, brand } = {
-    ...useDashboard(),
-    beneficiaries,
-  }
+  const { accounts, submitTransfer, brand, lang } = useDashboard()
   const [fromId, setFromId] = useState(accounts[0]?.id ?? 'acc-current')
-  const [toName, setToName] = useState(_unused[0].name)
+  const [toName, setToName] = useState(beneficiaries[0].name)
   const [amountStr, setAmountStr] = useState('500')
+  const t = uiText[lang]
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const num = Number(amountStr)
     if (!Number.isFinite(num) || num <= 0) return
+    const selectedBen = beneficiaries.find((b) => b.name === toName)
+    const displayRecipient = selectedBen ? (lang === 'ar' ? selectedBen.nameAr : selectedBen.name) : toName
     const isUtility = toName.includes('DEWA')
-    submitTransfer(fromId, toName, num, isUtility ? 'Utilities' : 'Transfer')
+    submitTransfer(fromId, displayRecipient, num, isUtility ? 'Utilities' : 'Transfer')
   }
 
   return (
     <SubScreenShell
-      title="Transfer & Pay"
-      subtitle={brand === 'ei' ? 'Instant UAE domestic transfers & utility payments' : 'Instant local transfers & bill payments'}
+      title={lang === 'ar' ? 'التحويل والدفع' : 'Transfer & Pay'}
+      subtitle={
+        lang === 'ar'
+          ? brand === 'ei'
+            ? 'تحويلات محلية فورية ودفع فواتير متوافق مع الشريعة'
+            : 'تحويلات محلية فورية وسداد الفواتير'
+          : brand === 'ei'
+            ? 'Instant UAE domestic transfers & utility payments'
+            : 'Instant local transfers & bill payments'
+      }
     >
       <form className="panel form-stack" onSubmit={handleSubmit}>
         <label className="field-group">
-          <span>From account</span>
+          <span>{t.fromAccount}</span>
           <select value={fromId} onChange={(e) => setFromId(e.target.value)}>
             {accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
-                {acc.name[brand]} ({acc.number}) — AED {formatAmount(acc.balance)}
+                {lang === 'ar' ? acc.nameAr[brand] : acc.name[brand]} ({acc.number}) — AED {formatAmount(acc.balance)}
               </option>
             ))}
           </select>
         </label>
 
         <div className="field-group">
-          <span>Recipient / Biller</span>
+          <span>{t.recipientBiller}</span>
           <div className="ben-chips">
             {beneficiaries.map((ben) => (
               <button
@@ -85,15 +93,15 @@ export function TransferSubScreen() {
                 className={`ben-chip ${toName === ben.name ? 'is-active' : ''}`}
                 onClick={() => setToName(ben.name)}
               >
-                <strong>{ben.name}</strong>
-                <span>{ben.bank}</span>
+                <strong>{lang === 'ar' ? ben.nameAr : ben.name}</strong>
+                <span>{lang === 'ar' ? ben.bankAr : ben.bank}</span>
               </button>
             ))}
           </div>
         </div>
 
         <label className="field-group">
-          <span>Amount (AED)</span>
+          <span>{t.amountAed}</span>
           <input
             type="number"
             min="1"
@@ -104,7 +112,7 @@ export function TransferSubScreen() {
         </label>
 
         <button type="submit" className="button is-primary">
-          Send AED {formatAmount(Number(amountStr) || 0)}
+          {t.sendPrefix} {formatAmount(Number(amountStr) || 0)}
         </button>
       </form>
     </SubScreenShell>
@@ -112,12 +120,28 @@ export function TransferSubScreen() {
 }
 
 export function WealthSubScreen() {
-  const { brand } = useDashboard()
+  const { brand, lang, hidden } = useDashboard()
   const items = wealthProducts[brand]
   return (
     <SubScreenShell
-      title={brand === 'ei' ? 'Shariah-Compliant Wealth' : 'Wealth & Investments'}
-      subtitle={brand === 'ei' ? 'AAOIFI-compliant funds, sukuk & wakala deposits' : 'Global equities, funds & term deposits'}
+      title={
+        lang === 'ar'
+          ? brand === 'ei'
+            ? 'الثروة المتوافقة مع الشريعة'
+            : 'الثروة والاستثمارات'
+          : brand === 'ei'
+            ? 'Shariah-Compliant Wealth'
+            : 'Wealth & Investments'
+      }
+      subtitle={
+        lang === 'ar'
+          ? brand === 'ei'
+            ? 'صناديق مجازة وفق أيوفي وصكوك وودائع وكالة'
+            : 'أسهم عالمية وصناديق استثمارية وودائع لأجل'
+          : brand === 'ei'
+            ? 'AAOIFI-compliant funds, sukuk & wakala deposits'
+            : 'Global equities, funds & term deposits'
+      }
     >
       <div className="panel">
         <ul className="rows">
@@ -127,12 +151,12 @@ export function WealthSubScreen() {
                 <Icon name="trending_up" />
               </span>
               <span className="row-text">
-                <b>{item.title}</b>
-                <span>{item.detail}</span>
+                <b>{lang === 'ar' ? item.titleAr : item.title}</b>
+                <span>{lang === 'ar' ? item.detailAr : item.detail}</span>
               </span>
               <span className="row-end">
-                <b>{item.value}</b>
-                <span className="amount is-in">{item.change}</span>
+                <b dir="ltr">{hidden ? 'AED ••••' : item.value}</b>
+                <span className="amount is-in" dir="ltr">{item.change}</span>
               </span>
             </li>
           ))}
@@ -143,32 +167,36 @@ export function WealthSubScreen() {
 }
 
 export function ServicesSubScreen() {
-  const { brand, showToast } = useDashboard()
+  const { brand, lang, showToast } = useDashboard()
   const list = serviceCatalog[brand]
   return (
     <SubScreenShell
-      title="Banking Services"
-      subtitle="Documents, Emirates ID compliance, financing & travel tools"
+      title={lang === 'ar' ? 'الخدمات المصرفية' : 'Banking Services'}
+      subtitle={lang === 'ar' ? 'المستندات، تحديث الهوية الإماراتية، التمويل وأدوات السفر' : 'Documents, Emirates ID compliance, financing & travel tools'}
     >
       <div className="panel">
         <ul className="rows">
-          {list.map((srv) => (
-            <li key={srv.id}>
-              <button
-                className="row"
-                onClick={() => showToast(`Requested: ${srv.title}`)}
-              >
-                <span className="tile">
-                  <Icon name={srv.icon} />
-                </span>
-                <span className="row-text">
-                  <b>{srv.title}</b>
-                  <span>{srv.detail}</span>
-                </span>
-                <Icon name="chevron_right" size={20} />
-              </button>
-            </li>
-          ))}
+          {list.map((srv) => {
+            const title = lang === 'ar' ? srv.titleAr : srv.title
+            const detail = lang === 'ar' ? srv.detailAr : srv.detail
+            return (
+              <li key={srv.id}>
+                <button
+                  className="row"
+                  onClick={() => showToast(lang === 'ar' ? `تم تقديم الطلب: ${title}` : `Requested: ${title}`)}
+                >
+                  <span className="tile">
+                    <Icon name={srv.icon} />
+                  </span>
+                  <span className="row-text">
+                    <b>{title}</b>
+                    <span>{detail}</span>
+                  </span>
+                  <Icon name="chevron_right" size={20} />
+                </button>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </SubScreenShell>
@@ -176,10 +204,11 @@ export function ServicesSubScreen() {
 }
 
 export function OffersSubScreen() {
+  const { lang } = useDashboard()
   return (
     <SubScreenShell
-      title="Offers & Rewards"
-      subtitle="Curated cashback, dining and travel benefits"
+      title={lang === 'ar' ? 'العروض والمكافآت' : 'Offers & Rewards'}
+      subtitle={lang === 'ar' ? 'مزايا الاسترداد النقدي والمطاعم والسفر' : 'Curated cashback, dining and travel benefits'}
     >
       <OfferCard />
       <div className="panel">
@@ -190,14 +219,18 @@ export function OffersSubScreen() {
 }
 
 export function AccountsSubScreen() {
+  const { lang } = useDashboard()
   return (
-    <SubScreenShell title="Accounts & Activity" subtitle="Deposit accounts and recent ledger">
+    <SubScreenShell
+      title={lang === 'ar' ? 'الحسابات والنشاط' : 'Accounts & Activity'}
+      subtitle={lang === 'ar' ? 'حسابات الإيداع وسجل المعاملات الحديث' : 'Deposit accounts and recent ledger'}
+    >
       <div className="panel">
-        <SectionHeader title="Deposit Accounts" />
+        <SectionHeader title={lang === 'ar' ? 'حسابات الإيداع' : 'Deposit Accounts'} />
         <AccountList />
       </div>
       <div className="panel">
-        <SectionHeader title="All Recent Transactions" />
+        <SectionHeader title={lang === 'ar' ? 'جميع المعاملات الحديثة' : 'All Recent Transactions'} />
         <TransactionList limit={10} />
       </div>
     </SubScreenShell>
@@ -205,8 +238,12 @@ export function AccountsSubScreen() {
 }
 
 export function CardsSubScreen() {
+  const { lang } = useDashboard()
   return (
-    <SubScreenShell title="Cards Management" subtitle="Balances, credit limits, payments and freeze controls">
+    <SubScreenShell
+      title={lang === 'ar' ? 'إدارة البطاقات' : 'Cards Management'}
+      subtitle={lang === 'ar' ? 'الأرصدة وحدود الائتمان والسداد والتجميد' : 'Balances, credit limits, payments and freeze controls'}
+    >
       <div className="panel">
         <CardList />
       </div>
@@ -410,13 +447,13 @@ export function DashboardModal() {
         {modal.type === 'customize-actions' && (
           <>
             <div className="modal-head">
-              <h3>Prioritise Quick Actions</h3>
+              <h3>{uiText[lang].customizeTitle}</h3>
               <button type="button" className="text-button" onClick={() => setActiveModal(null)}>
-                Done
+                {uiText[lang].done}
               </button>
             </div>
             <p className="modal-sub">
-              Urgent payments due appear first automatically. Toggle up to 5 shortcuts for your dashboard:
+              {uiText[lang].customizeSubtitle}
             </p>
             <div className="customize-list">
               {ALL_QUICK_ACTIONS.map((qa) => {
@@ -430,7 +467,7 @@ export function DashboardModal() {
                   >
                     <Icon name={qa.icon} size={20} />
                     <span>{qa.label[lang]}</span>
-                    <strong>{selected ? 'Active' : 'Add'}</strong>
+                    <strong>{selected ? uiText[lang].active : uiText[lang].add}</strong>
                   </button>
                 )
               })}

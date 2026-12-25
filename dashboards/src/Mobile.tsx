@@ -3,9 +3,7 @@ import { Eye, SyncPill, useTabScrub, Words } from './Fine'
 import { BoldTransfer, Launch } from './BoldFlow'
 import {
   AccountList,
-  Amount,
   BalanceOverview,
-  BankCard,
   CardList,
   Icon,
   Logo,
@@ -29,7 +27,6 @@ import {
   motionAllowed,
   Reveal,
   Roll,
-  scrollToSection,
   setSurfaceGlow,
   setSurfaceTilt,
   StickySummary,
@@ -80,18 +77,16 @@ export function StatusBar() {
 }
 
 const copy = {
-  en: { spy: ['Accounts', 'Cards', 'Activity', 'Offers'], payNow: 'Pay now', left: 'Credit left', show: 'Show balances', hide: 'Hide balances' },
-  ar: { spy: ['الحسابات', 'البطاقات', 'المعاملات', 'العروض'], payNow: 'ادفع الآن', left: 'الائتمان المتاح', show: 'إظهار الأرصدة', hide: 'إخفاء الأرصدة' },
+  en: { show: 'Show balances', hide: 'Hide balances' },
+  ar: { show: 'إظهار الأرصدة', hide: 'إخفاء الأرصدة' },
 } as const
 
 /** The balance card. While scrolling it folds into the header and carries the bank card with it. */
-function WalletBalance({ onTab }: { onTab: (index: number) => void }) {
-  const { hidden, toggleHidden, totalBalance, cards, lang, setNavTab, setActiveModal, dataState } = useDashboard()
+function WalletBalance() {
+  const { hidden, toggleHidden, totalBalance, lang, setNavTab, dataState } = useDashboard()
   const motion = useContext(MotionContext)
   const bgRef = useRef<HTMLDivElement>(null)
   const t = copy[lang]
-  const card = cards.find((c) => c.kind === 'credit')
-  const due = card && card.amount > 0
   return (
     <section
       className="balance o-balance"
@@ -109,7 +104,7 @@ function WalletBalance({ onTab }: { onTab: (index: number) => void }) {
       <div className="balance-label">
         <span className="balance-label-group">
           {uiText[lang].totalAvailable}
-          <SyncPill busy={dataState === 'loading'} label={uiText[lang].syncedBadge} />
+          <SyncPill busy={dataState === 'loading'} label={uiText[lang].syncedShort} />
         </span>
         <button type="button" className="icon-button balance-eye" onClick={toggleHidden} aria-label={hidden ? t.show : t.hide}>
           <Eye closed={hidden} />
@@ -123,26 +118,8 @@ function WalletBalance({ onTab }: { onTab: (index: number) => void }) {
         <Icon name="chevron_right" size={20} />
       </button>
       <button type="button" className="o-send" onClick={() => setNavTab('transfer')}>
-        <Icon name="swap_horiz" size={20} />
         {uiText[lang].sendAction}
       </button>
-      <nav className="o-tabs" aria-label={uiText[lang].accounts}>
-        {t.spy.map((label, i) => (
-          <button key={label} type="button" onClick={() => onTab(i)}>{label}</button>
-        ))}
-      </nav>
-      {card && dataState === 'ready' && (
-        <div className="o-pocket">
-          <span className="o-fly"><BankCard kind="credit" number={card.number} frozen={card.frozen} /></span>
-          <span className="o-pocket-copy">
-            {due ? card.label[lang] : t.left} <bdi dir="ltr">{card.number}</bdi>
-            <Amount value={due ? card.amount : (card.creditLimit ?? 0)} />
-          </span>
-          <button type="button" onClick={() => setActiveModal(due ? { type: 'pay-card' } : { type: 'manage-card', cardId: card.id })}>
-            {due ? t.payNow : uiText[lang].manage}
-          </button>
-        </div>
-      )}
     </section>
   )
 }
@@ -196,7 +173,7 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
         </header>
         )}
         <div className="o-start" />
-        {motion && <WalletBalance onTab={(i) => scrollToSection(root.current, i)} />}
+        {motion && <WalletBalance />}
         <div className={motion ? (home ? 'o-home-in' : 'b-sub') : undefined} key={navTab}>
         {navTab === 'home' ? (
           <>
@@ -208,7 +185,7 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
               <section className="attention" aria-label="Needs attention">
                 <NotificationList limit={2} />
               </section>
-              <Reveal spy>
+              <Reveal>
                 <SectionHeader
                   title={uiText[lang].accounts}
                   action={uiText[lang].viewAll}
@@ -216,7 +193,7 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
                 />
                 <AccountList />
               </Reveal>
-              <Reveal spy>
+              <Reveal>
                 <SectionHeader
                   title={uiText[lang].cards}
                   action={uiText[lang].viewAll}
@@ -224,7 +201,7 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
                 />
                 <CardList />
               </Reveal>
-              <Reveal spy>
+              <Reveal>
                 <SectionHeader
                   title={uiText[lang].recentTransactions}
                   action={uiText[lang].viewAll}
@@ -233,7 +210,7 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
                 <TransactionList limit={6} onRepeat={motion ? setPayee : undefined} />
               </Reveal>
             </main>
-            <Reveal className="on-page" spy>
+            <Reveal className="on-page">
               <SectionHeader
                 title={uiText[lang].offersForYou}
                 action={uiText[lang].viewAll}

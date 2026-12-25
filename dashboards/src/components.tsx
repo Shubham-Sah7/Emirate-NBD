@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Tick } from './Details'
 import { SwipeRow, type SwipeAction } from './Fine'
 import { Roll } from './motion'
@@ -173,6 +173,27 @@ export function SearchField({ placeholder }: { placeholder: string }) {
     showToast,
   } = useDashboard()
   const [open, setOpen] = useState(false)
+  const wrapRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
 
   const q = searchQuery.trim().toLowerCase()
   const matchedAccounts = accounts.filter(
@@ -182,10 +203,18 @@ export function SearchField({ placeholder }: { placeholder: string }) {
     (c) => c.name[brand].toLowerCase().includes(q) || c.nameAr[brand].includes(q) || c.number.includes(q),
   )
   const matchedApprovals = pendingApprovals.filter(
-    (a) => a.title.toLowerCase().includes(q) || a.detail.toLowerCase().includes(q),
+    (a) =>
+      a.title.toLowerCase().includes(q) ||
+      a.titleAr.includes(q) ||
+      a.detail.toLowerCase().includes(q) ||
+      a.detailAr.includes(q),
   )
   const matchedBeneficiaries = beneficiaries.filter(
-    (b) => b.name.toLowerCase().includes(q) || b.bank.toLowerCase().includes(q),
+    (b) =>
+      b.name.toLowerCase().includes(q) ||
+      b.nameAr.includes(q) ||
+      b.bank.toLowerCase().includes(q) ||
+      b.bankAr.includes(q),
   )
   const matchedTx = transactions.filter(
     (t) =>
@@ -195,7 +224,11 @@ export function SearchField({ placeholder }: { placeholder: string }) {
       t.detail[brand][lang].toLowerCase().includes(q),
   )
   const matchedServices = serviceCatalog[brand].filter(
-    (s) => s.title.toLowerCase().includes(q) || s.detail.toLowerCase().includes(q),
+    (s) =>
+      s.title.toLowerCase().includes(q) ||
+      s.titleAr.includes(q) ||
+      s.detail.toLowerCase().includes(q) ||
+      s.detailAr.includes(q),
   )
 
   const totalMatches =
@@ -212,7 +245,7 @@ export function SearchField({ placeholder }: { placeholder: string }) {
   }
 
   return (
-    <div className="search-wrap">
+    <div ref={wrapRef} className="search-wrap">
       <label className="search">
         <Icon name="search" size={22} />
         <input
@@ -231,7 +264,7 @@ export function SearchField({ placeholder }: { placeholder: string }) {
             type="button"
             className="search-clear"
             onClick={closeSearch}
-            aria-label="Close search"
+            aria-label={uiText[lang].closeSearch}
           >
             ✕
           </button>
@@ -258,16 +291,16 @@ export function SearchField({ placeholder }: { placeholder: string }) {
                       type="button"
                       className="search-item"
                       onClick={() => {
-                        showToast(`Opened approval: ${app.title}`)
+                        showToast(lang === 'ar' ? `تم فتح: ${app.titleAr}` : `Opened approval: ${app.title}`)
                         closeSearch()
                       }}
                     >
                       <Icon name="shield" size={18} />
                       <span className="search-item-text">
-                        <b>{app.title}</b>
-                        <span>{app.detail}</span>
+                        <b>{lang === 'ar' ? app.titleAr : app.title}</b>
+                        <span>{lang === 'ar' ? app.detailAr : app.detail}</span>
                       </span>
-                      <span className="search-tag is-warn">{app.status}</span>
+                      <span className="search-tag is-warn">{lang === 'ar' ? app.statusAr : app.status}</span>
                     </button>
                   ))}
                 </div>
@@ -286,11 +319,13 @@ export function SearchField({ placeholder }: { placeholder: string }) {
                         closeSearch()
                       }}
                     >
-                      <Icon name="person" size={18} />
+                      <span className="search-ben-av">
+                        <img src={ben.avatar} alt="" />
+                      </span>
                       <span className="search-item-text">
-                        <b>{ben.name}</b>
+                        <b>{lang === 'ar' ? ben.nameAr : ben.name}</b>
                         <span>
-                          {ben.bank} · <span dir="ltr">{ben.iban}</span>
+                          {lang === 'ar' ? ben.bankAr : ben.bank} · <bdi dir="ltr">{ben.iban}</bdi>
                         </span>
                       </span>
                       <span className="search-tag">{uiText[lang].sendAction}</span>
@@ -382,8 +417,8 @@ export function SearchField({ placeholder }: { placeholder: string }) {
                     >
                       <Icon name={srv.icon} size={18} />
                       <span className="search-item-text">
-                        <b>{srv.title}</b>
-                        <span>{srv.detail}</span>
+                        <b>{lang === 'ar' ? srv.titleAr : srv.title}</b>
+                        <span>{lang === 'ar' ? srv.detailAr : srv.detail}</span>
                       </span>
                     </button>
                   ))}
@@ -557,7 +592,7 @@ export function QuickActions({
         {items.map((item) => (
           <button key={item.label} className="quick-item">
             <span className="quick-icon-well">
-              <Icon name={item.icon} size={22} />
+              <Icon name={item.icon} size={26} />
             </span>
             <span>{item.label}</span>
           </button>
@@ -610,7 +645,7 @@ export function QuickActions({
           >
             {item.urgentBadge && <span className="quick-urgent-pill">{item.urgentBadge[lang]}</span>}
             <span className="quick-icon-well">
-              <Icon name={item.icon} size={22} />
+              <Icon name={item.icon} size={26} />
             </span>
             <span>{item.label[lang]}</span>
           </button>
@@ -620,7 +655,7 @@ export function QuickActions({
         type="button"
         className="quick-customize-btn"
         onClick={() => setActiveModal({ type: 'customize-actions' })}
-        aria-label="Customise quick actions"
+        aria-label={uiText[lang].customizeShortcutsLabel}
       >
         {uiText[lang].customise}
       </button>
@@ -712,10 +747,10 @@ export function CardList() {
               <span>
                 {card.label[lang]} · {card.detail[brand][lang]}
                 {availableCredit !== null && (
-                  <>
+                  <span className="wide-only">
                     {' '}
                     · {uiText[lang].availShort} <Amount value={availableCredit} />
-                  </>
+                  </span>
                 )}
               </span>
               <b>
@@ -784,21 +819,25 @@ export function TransactionList({ limit = 6, onRepeat }: { limit?: number; onRep
                   <span className="row-text">
                     <b>{lang === 'ar' && item.partyAr ? item.partyAr : item.party}</b>
                     <span>
-                      {item.detail[brand][lang]} ·{' '}
+                      {item.detail[brand][lang]}
+                      {item.dayGroup !== 'Today' && <span className="narrow-only"><i> · </i>{item.date[lang]}</span>}
+                      <span className="wide-only"> ·{' '}
                       {lang === 'ar'
                         ? item.cardOrAccount.replace(/^Current|^Savings/, (t) => (t === 'Current' ? 'الجاري' : 'التوفير')).replace(/ ?•.*/, ' ')
                         : ''}
                       <bdi dir="ltr" style={{ whiteSpace: 'nowrap' }}>
                         {lang === 'ar' ? item.cardOrAccount.replace(/^[^•]*/, '') : item.cardOrAccount}
                       </bdi>
+                      </span>
                     </span>
                   </span>
                   <span className="row-end">
                     <b>
                       <Amount value={item.amount} signed declined={declined} />
                     </b>
-                    <span>
-                      {item.date[lang]} · <TransactionStatus status={item.status} />
+                    <span className={item.status === 'Completed' ? 'wide-only' : undefined}>
+                      <span className="wide-only">{item.date[lang]} · </span>
+                      <TransactionStatus status={item.status} />
                     </span>
                   </span>
                 </button>
@@ -879,7 +918,7 @@ export function TransactionTable() {
 /* Dashboard components */
 
 export function NotificationList({ limit = 3 }: { limit?: number }) {
-  const { messages, cards, lang, setNavTab, setActiveModal } = useDashboard()
+  const { messages, cards, lang, hidden, setNavTab, setActiveModal } = useDashboard()
   const paid = cards.every((c) => c.kind !== 'credit' || c.amount <= 0)
   const [paidBefore] = useState(paid)
   const handleNoticeAction = (target: 'pay-card' | 'services' | 'accounts') => {
@@ -900,7 +939,7 @@ export function NotificationList({ limit = 3 }: { limit?: number }) {
           <Icon name={item.icon} />
           <span className="row-text">
             <b>{item.title[lang]}</b>
-            <span>{item.detail[lang]}</span>
+            <span>{hidden ? item.detail[lang].replace(/AED [\d,.]+/, 'AED ••••') : item.detail[lang]}</span>
           </span>
           <button
             className="text-button"
@@ -944,8 +983,8 @@ export function OfferCard() {
         type="button"
         className="offer-dismiss-btn"
         onClick={dismissOffer}
-        aria-label="Dismiss offer"
-        title="Dismiss offer"
+        aria-label={uiText[lang].dismissOffer}
+        title={uiText[lang].dismissOffer}
       >
         ✕
       </button>

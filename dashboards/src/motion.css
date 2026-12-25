@@ -8,7 +8,7 @@
 .roll { position: relative; display: inline-block; clip-path: inset(0 -.06em); }
 .roll-size { visibility: hidden; }
 .roll-strip { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; transition: transform .9s var(--ease); }
-.roll-strip > span { height: 1lh; }
+.roll-strip > span { height: 1lh; flex: none; margin-bottom: 0.4lh; }
 
 /* Sections arrive once; what is inside follows in order */
 [data-reveal] { transition: opacity .5s ease-out, transform .7s var(--ease); }
@@ -44,25 +44,20 @@
 .has-motion .b-hero { position: sticky; top: var(--top, 0px); z-index: 6; padding-bottom: 24px; background: none; pointer-events: none; }
 .has-motion .b-hero :is(button, input, label, .search-wrap) { pointer-events: auto; }
 .b-hero-bg { position: absolute; inset: 0; background: var(--b-grad); border-radius: 0 0 28px 28px; pointer-events: auto; }
-.has-motion .b-hero > :not(.b-hero-bg, .b-docked, .b-spy, .b-top, .search-wrap, .b-pocket) { position: static; }
+.has-motion .b-hero > :not(.b-hero-bg, .b-docked, .b-top, .search-wrap) { position: static; }
 .has-motion .b-top { z-index: 3; }
 .has-motion .search-wrap { z-index: 5; animation: drop-in .4s var(--ease); }
+.has-motion .search-wrap:has(.search-popover) { z-index: 40; }
+.has-motion .b-hero:has(.search-popover) { z-index: 40; }
 .has-motion :is(.b-greeting, .b-balance-label, .b-actions, .b-stats, .b-balance-value) { position: relative; z-index: 1; will-change: transform; }
 .has-motion .b-balance-value { z-index: 4; width: fit-content; transform-origin: 0 0; white-space: nowrap; }
 [dir='rtl'] .has-motion .b-balance-value { transform-origin: 100% 0; }
 .b-docked { position: absolute; z-index: 5; top: 4px; inset-inline-start: 16px; width: 150px; height: 52px; padding-top: 5px; display: flex; align-items: flex-start; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; color: #fff; }
-.b-docked, .b-spy { opacity: 0; visibility: hidden; }
-.b-spy { --i: 0; position: absolute; z-index: 2; top: 64px; inset-inline: 12px; height: 40px; display: flex; border-radius: 20px; }
-.b-spy::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 25%; border-radius: 20px; background: var(--b-glass); transform: translateX(calc(var(--i) * 100%)); transition: transform .45s var(--ease); }
-[dir='rtl'] .b-spy::before { transform: translateX(calc(var(--i) * -100%)); }
-[hidden].b-spy { display: none; }
-.b-spy button { position: relative; flex: 1; font-size: 13px; font-weight: 700; text-align: center; color: rgb(255 255 255 / .78); transition: color .3s; }
-.b-spy button::after { content: ''; position: absolute; inset: -4px 0; }
-.b-spy [data-current] { color: #fff; }
+.b-docked { opacity: 0; visibility: hidden; }
 
 /* Bank cards pin under the header, and the credit card slides over the debit card */
 .has-motion .b-cards { gap: 12px; }
-.has-motion .b-card { position: sticky; top: calc(var(--top, 0px) + 128px); }
+.has-motion .b-card { position: sticky; top: calc(var(--top, 0px) + 84px); }
 .has-motion .b-card.is-credit { margin-top: 0; }
 .has-motion .b-card.is-debit { --covered: 0; justify-content: space-between; transform: scale(calc(1 - .07 * var(--covered))); transition: none; }
 .has-motion .b-card.is-debit .b-card-bottom > span { width: auto; display: block; font-size: 14px; line-height: 22px; }

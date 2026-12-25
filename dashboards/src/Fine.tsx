@@ -13,7 +13,7 @@ window.addEventListener(
   'click',
   (e) => {
     const on = e.target as Element
-    const card = on.closest('.card-row, .o-pocket, .fly-card')?.querySelector('.bank-card') ?? on.closest('.b-card')
+    const card = on.closest('.card-row, .fly-card')?.querySelector('.bank-card') ?? on.closest('.b-card')
     const payee = on.closest('.quick-send-chip:not(.is-add), .b-send button:not(.is-new)')?.querySelector('span')
     const from = card ?? payee
     origin = from ? { rect: from.getBoundingClientRect(), at: performance.now(), kind: card ? 'card' : 'payee' } : null

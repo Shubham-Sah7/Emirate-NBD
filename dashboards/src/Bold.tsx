@@ -26,7 +26,7 @@ import {
   type CardItem,
 } from './data'
 import { StatusBar } from './Mobile'
-import { MotionContext, motionAllowed, Reveal, Roll, scrollToSection, StickySummary, useCollapsingHero, useOpening } from './motion'
+import { MotionContext, motionAllowed, Reveal, Roll, scrollToTop, StickySummary, useCollapsingHero, useOpening } from './motion'
 import {
   AccountsSubScreen,
   CardsSubScreen,
@@ -263,25 +263,6 @@ function DueBanner() {
           </div>
         )}
       </div>
-    </div>
-  )
-}
-
-/** The credit card, kept in reach under the header after the full card has scrolled away. */
-function PinnedCard() {
-  const { cards, lang, dataState, setActiveModal } = useDashboard()
-  const card = cards.find((c) => c.kind === 'credit')
-  if (!card || dataState !== 'ready') return null
-  const due = card.amount > 0
-  return (
-    <div className="b-pocket">
-      <span className="b-pocket-copy">
-        {due ? card.label[lang] : copy[lang].creditLeft} <bdi dir="ltr">{card.number}</bdi>
-        <Amount value={due ? card.amount : (card.creditLimit ?? 0)} />
-      </span>
-      <button type="button" onClick={() => setActiveModal(due ? { type: 'pay-card' } : { type: 'manage-card', cardId: card.id })}>
-        {due ? copy[lang].payNow : uiText[lang].manage}
-      </button>
     </div>
   )
 }
@@ -538,32 +519,26 @@ function BoldMobileScreen({ previewOnly, opening }: { previewOnly: boolean; open
             )}
             {motion && (
               <>
-                {!search && <PinnedCard />}
-                <button type="button" className="b-docked" aria-label={copy[lang].toTop} onClick={() => (home ? scrollToSection(root.current, -1) : setNavTab('home'))}>
+                <button type="button" className="b-docked" aria-label={copy[lang].toTop} onClick={() => (home ? scrollToTop(root.current) : setNavTab('home'))}>
                   {copy[lang].docked}
                 </button>
-                <nav className="b-spy" aria-label={uiText[lang].accounts} hidden={search}>
-                  {copy[lang].spy.map((label, i) => (
-                    <button key={label} type="button" onClick={() => scrollToSection(root.current, i)}>{label}</button>
-                  ))}
-                </nav>
               </>
             )}
           </header>
           {home ? (
             <main className="b-stack">
               <DueBanner />
-              <Reveal spy>
+              <Reveal>
                 <Heading title={uiText[lang].accounts} target="accounts" />
                 <Accounts />
               </Reveal>
-              <Reveal spy>
+              <Reveal>
                 <Heading title={uiText[lang].cards} target="cards" />
                 <Cards />
               </Reveal>
               <Reveal><SendAgain onPick={setPayee} /></Reveal>
-              <Reveal spy><CashFlow /></Reveal>
-              <Reveal className="b-panel" spy>
+              <Reveal><CashFlow /></Reveal>
+              <Reveal className="b-panel">
                 <Heading title={copy[lang].transactions} target="accounts" />
                 <Activity />
               </Reveal>

@@ -5,6 +5,7 @@ import type { Lang } from './data'
 import Desktop from './Desktop'
 import { themeVariables, type Brand } from './design/theme'
 import Mobile from './Mobile'
+import './device.css'
 import {
   AllFourOverview,
   BrandGuideView,
@@ -40,6 +41,20 @@ function useScreenScale() {
   return scale
 }
 
+// A phone held either way up. Wider or taller windows get the framed preview.
+const PHONE_SIZED = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)'
+
+function useRealPhone() {
+  const [is, setIs] = useState(() => window.matchMedia(PHONE_SIZED).matches)
+  useEffect(() => {
+    const query = window.matchMedia(PHONE_SIZED)
+    const onChange = () => setIs(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return is
+}
+
 /* Used by the section tabs, which are commented out in the toolbar below.
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'dashboards', label: 'Dashboards' },
@@ -72,16 +87,27 @@ export default function App() {
   )
   const [section, setSection] = useState<Section>(initialSection ?? 'dashboards')
   const [brand, setBrand] = useState<Brand>(params.get('brand') === 'ei' ? 'ei' : 'enbd')
-  const [view, setView] = useState<View>((['full', 'desktop'] as const).find((v) => v === params.get('view')) ?? 'ios')
-  const [overviewAll, setOverviewAll] = useState(params.get('grid') === 'all')
-  const [mobileFraming, setMobileFraming] = useState<'ios' | 'full'>(view === 'full' ? 'full' : 'ios')
+  const [chosenView, setView] = useState<View>((['full', 'desktop'] as const).find((v) => v === params.get('view')) ?? 'ios')
+  const [chosenAll, setOverviewAll] = useState(params.get('grid') === 'all')
+  const [mobileFraming, setMobileFraming] = useState<'ios' | 'full'>(chosenView === 'full' ? 'full' : 'ios')
   const [hidden, setHidden] = useState(false)
   const [lang, setLang] = useState<Lang>(params.get('lang') === 'ar' ? 'ar' : 'en')
   const [dataState, setDataState] = useState<DataState>('ready')
   const [option, setOption] = useState<DesignOption>(
     (['bold', 'compare'] as const).find((o) => o === params.get('option')) ?? 'original',
   )
+  // On a real phone the mobile app always fills the screen, whichever link was opened.
+  const realPhone = useRealPhone() && section === 'dashboards'
+  const view: View = realPhone ? 'ios' : chosenView
+  const overviewAll = chosenAll && !realPhone
+  const compare = option === 'compare' && !realPhone
+  const [peek, setPeek] = useState(false)
   const scale = useScreenScale()
+  useEffect(() => {
+    document.documentElement.classList.toggle('real-phone', realPhone)
+    const bar = document.querySelector('.status-bar')
+    if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(bar).backgroundColor)
+  }, [realPhone, brand, option, view])
 
   const activeScreenKey: ScreenKey =
     view === 'desktop'
@@ -140,13 +166,13 @@ export default function App() {
     const next = new URLSearchParams(window.location.search)
     next.set('section', section)
     next.set('brand', brand)
-    next.set('view', view)
+    next.set('view', chosenView)
     next.set('lang', lang)
     next.set('option', option)
-    if (overviewAll) next.set('grid', 'all')
+    if (chosenAll) next.set('grid', 'all')
     else next.delete('grid')
     window.history.replaceState(null, '', `?${next}`)
-  }, [section, brand, view, overviewAll, lang, option])
+  }, [section, brand, chosenView, chosenAll, lang, option])
 
   const renderScreen = (bold: boolean) => (
     <div
@@ -154,13 +180,13 @@ export default function App() {
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
       style={{
         ...themeVariables(brand, lang),
-        ...(option === 'compare' && view === 'desktop' ? { zoom: scale.desktopPair } : {}),
+        ...(compare && view === 'desktop' ? { zoom: scale.desktopPair } : {}),
       }}
     >
       {view === 'desktop' && (bold ? <BoldDesktop /> : <Desktop />)}
       {view === 'full' && (bold ? <BoldMobile /> : <Mobile />)}
       {view === 'ios' && (
-        <div className="phone" style={{ zoom: scale.phone }}>
+        <div className="phone" style={{ zoom: realPhone ? 1 : scale.phone }}>
           <i className="side action" />
           <i className="side volume-up" />
           <i className="side volume-down" />
@@ -182,8 +208,14 @@ export default function App() {
       lang={lang}
       dataState={dataState}
     >
-      {showToolbar && (
-        <header className="studio-toolbar">
+      {showToolbar && realPhone && (
+        <button type="button" className="peek" aria-label="Preview options" onClick={() => setPeek(true)} />
+      )}
+      {realPhone && peek && (
+        <button type="button" className="peek-shade" aria-label="Close preview options" onClick={() => setPeek(false)} />
+      )}
+      {showToolbar && (!realPhone || peek) && (
+        <header className={`studio-toolbar${realPhone ? ' is-sheet' : ''}`}>
           {/* Section tabs hidden for now. Uncomment this and SECTIONS above to bring them back.
           <nav className="studio-tabs" aria-label="Workspace sections">
             {SECTIONS.map((s) => (
@@ -212,7 +244,7 @@ export default function App() {
                 </div>
 
                 <div className="toggle" role="group" aria-label="4 Screens Switcher">
-                  {FOUR_SCREENS.map((item, idx) => (
+                  {FOUR_SCREENS.filter((item) => !realPhone || item.mode === 'mobile').map((item, idx) => (
                     <button
                       key={item.key}
                       type="button"
@@ -223,17 +255,19 @@ export default function App() {
                       {item.label}
                     </button>
                   ))}
-                  <button
-                    type="button"
-                    aria-pressed={overviewAll}
-                    onClick={() => setOverviewAll(true)}
-                    title="Shortcut: 0"
-                  >
-                    All 4
-                  </button>
+                  {!realPhone && (
+                    <button
+                      type="button"
+                      aria-pressed={overviewAll}
+                      onClick={() => setOverviewAll(true)}
+                      title="Shortcut: 0"
+                    >
+                      All 4
+                    </button>
+                  )}
                 </div>
 
-                {!overviewAll && view !== 'desktop' && (
+                {!overviewAll && !realPhone && view !== 'desktop' && (
                   <div className="toggle" role="group" aria-label="Mobile framing">
                     <button
                       type="button"
@@ -335,9 +369,9 @@ export default function App() {
         />
       )}
 
-      {section === 'dashboards' && !overviewAll && option !== 'compare' && renderScreen(option === 'bold')}
+      {section === 'dashboards' && !overviewAll && !compare && renderScreen(option === 'bold')}
 
-      {section === 'dashboards' && !overviewAll && option === 'compare' && (
+      {section === 'dashboards' && !overviewAll && compare && (
         <div className={`compare${view === 'desktop' ? ' is-desktop' : ''}`}>
           <div>
             <p className="compare-label">Original</p>

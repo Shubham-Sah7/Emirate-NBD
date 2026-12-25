@@ -93,7 +93,7 @@ function DesktopScreen({ previewOnly, opening }: { previewOnly: boolean; opening
             <button
               className="icon-button"
               onClick={() => setActiveModal({ type: 'customize-actions' })}
-              aria-label="Customise quick actions"
+              aria-label={uiText[lang].customizeShortcutsLabel}
             >
               <Icon name="settings" />
             </button>

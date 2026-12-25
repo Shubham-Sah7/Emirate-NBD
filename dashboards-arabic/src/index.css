@@ -223,3 +223,8 @@ i { font-style: normal; }
   .desktop-top .search { flex: 1; min-width: 0; }
   .desktop-grid > main, .desktop-grid > aside { grid-column: 1 / -1; }
 }
+
+/* Offer photos are 4:3: keep close to that shape so nothing important is cut off. */
+.offer img { height: auto; aspect-ratio: 8 / 5; object-position: 50% 55%; }
+.desktop .offer { grid-template-columns: 172px 1fr; }
+.desktop .offer img { height: auto; aspect-ratio: 4 / 3; }

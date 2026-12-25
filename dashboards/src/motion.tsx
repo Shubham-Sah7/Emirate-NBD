@@ -50,7 +50,7 @@ function innerScroller(root: HTMLElement) {
 const toolbarHeight = () => document.querySelector<HTMLElement>('.studio-toolbar')?.offsetHeight ?? 0
 
 /** Brings a section in once, the first time it is seen. */
-export function Reveal({ children, className, spy }: { children: ReactNode; className?: string; spy?: boolean }) {
+export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   const motion = useContext(MotionContext)
   const ref = useRef<HTMLElement>(null)
   const [seen, setSeen] = useState(false)
@@ -69,7 +69,7 @@ export function Reveal({ children, className, spy }: { children: ReactNode; clas
     return () => io.disconnect()
   }, [motion])
   return (
-    <section ref={ref} className={className} data-spy={spy || undefined} data-reveal={!motion || seen ? 'in' : 'wait'}>
+    <section ref={ref} className={className} data-reveal={!motion || seen ? 'in' : 'wait'}>
       {children}
     </section>
   )
@@ -104,7 +104,7 @@ export function Roll({ value }: { value: number }) {
           <span className="roll-size">{char}</span>
           <span
             className="roll-strip"
-            style={{ transform: `translateY(${-(masked ? 10 : ready ? Number(char) : 0)}lh)`, transitionDelay: `${(offset + i) * 35}ms` }}
+            style={{ transform: `translateY(${-(masked ? 10 : ready ? Number(char) : 0) * 1.4}lh)`, transitionDelay: `${(offset + i) * 35}ms` }}
           >
             {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, '•'].map((d) => (
               <span key={d}>{d}</span>
@@ -143,9 +143,7 @@ export function BusyButton({ children, onDone }: { children: ReactNode; onDone: 
 }
 
 const BAR = 56 // header row
-const COMPACT_HOME = 116 // header row + section tabs
-const POCKET = 172 // where the pinned bank card ends
-const COMPACT_PAGE = 72 // header row only, on inner pages
+const COMPACT = 72 // header row only: the balance is the one thing that stays
 const COMPACT_SEARCH = 132 // header row + open search field
 
 /**
@@ -167,9 +165,7 @@ export function useCollapsingHero(root: RefObject<HTMLDivElement | null>, home: 
     const dock = el.querySelector<HTMLElement>('.b-dock')
     const bg = get('.b-hero-bg')!
     const logo = get('.logo')
-    const tabs = get('.b-spy')!
     const docked = get('.b-docked')!
-    const pocket = get('.b-pocket')
     const rtl = getComputedStyle(hero).direction === 'rtl'
     el.style.setProperty('--top', inner ? '0px' : `${toolbarHeight()}px`)
 
@@ -183,7 +179,7 @@ export function useCollapsingHero(root: RefObject<HTMLDivElement | null>, home: 
 
     const measure = () => {
       const height = hero.offsetHeight
-      const compact = get('.search-wrap') ? COMPACT_SEARCH : home ? COMPACT_HOME : COMPACT_PAGE
+      const compact = get('.search-wrap') ? COMPACT_SEARCH : COMPACT
       distance = Math.max(1, height - compact)
       hero.style.marginBottom = home ? '' : `${-distance}px`
       flyers = [...hero.querySelectorAll<HTMLElement>('.b-greeting, .b-balance-label, .b-actions, .b-stats')].map((node) => ({
@@ -230,10 +226,6 @@ export function useCollapsingHero(root: RefObject<HTMLDivElement | null>, home: 
       docked.style.opacity = String(label)
       docked.style.visibility = label < 0.5 ? 'hidden' : 'visible'
       docked.style.transform = `translateY(${6 * (1 - label)}px)`
-      const tab = home ? clamp((s - distance + 48) / 48) : 0
-      tabs.style.opacity = String(tab)
-      tabs.style.visibility = tab < 0.3 ? 'hidden' : 'visible'
-      tabs.style.transform = `translateY(${-8 * (1 - tab)}px)`
     }
 
     const position = () =>
@@ -245,28 +237,12 @@ export function useCollapsingHero(root: RefObject<HTMLDivElement | null>, home: 
       // Read layout first, then write.
       const box = hero.getBoundingClientRect()
       const zoom = box.width / hero.offsetWidth || 1
-      let current = 0
-      el.querySelectorAll<HTMLElement>('[data-spy]').forEach((section, i) => {
-        if (section.getBoundingClientRect().top - box.top < (COMPACT_HOME + 90) * zoom) current = i
-      })
       const debit = el.querySelector<HTMLElement>('.b-card.is-debit')
       const credit = el.querySelector<HTMLElement>('.b-card.is-credit')
       const gap = debit && credit ? (credit.offsetTop - debit.offsetTop) / (debit.offsetHeight + 12) : 1
       const sheen = credit ? (credit.getBoundingClientRect().top - box.top) / (800 * zoom) : 0
 
       if (home && !tween) draw(Math.min(s, distance + 200))
-      if (pocket) {
-        // The slim card rides on the bottom edge of the real card, then stays when it leaves.
-        const edge = credit && home ? (credit.getBoundingClientRect().bottom - box.top) / zoom : Infinity
-        const near = clamp((POCKET + 60 - edge) / 60)
-        pocket.style.opacity = String(near)
-        pocket.style.visibility = near ? 'visible' : 'hidden'
-        pocket.style.transform = `translateY(${Math.max(0, edge - POCKET) * (near ? 1 : 0)}px)`
-        pocket.toggleAttribute('data-pinned', edge <= POCKET)
-        pocket.inert = edge > POCKET
-      }
-      tabs.style.setProperty('--i', String(current))
-      tabs.querySelectorAll('button').forEach((b, i) => b.toggleAttribute('data-current', i === current))
       debit?.style.setProperty('--covered', String(clamp(1 - gap)))
       credit?.style.setProperty('--sheen', String(clamp(sheen)))
 
@@ -353,23 +329,19 @@ export function useWalletHeader(root: RefObject<HTMLDivElement | null>, page: st
     const wrap = el.querySelector<HTMLElement>('.mobile-dock-wrap')
     const bg = get('.o-bg')!
     const veil = get('.o-veil')!
-    const tabs = get('.o-tabs')!
     const send = get('.o-send')!
     const label = get('.balance-label-group')!
     const sync = get('.balance-sync-pill')
     const eye = get('.balance-eye')!
     const value = get('.balance-value')!
     const action = get('.balance-action')!
-    const pocket = get('.o-pocket')
-    const flyer = get('.o-fly')
     const header = el.querySelector<HTMLElement>('.mobile-header')
-    const side = getComputedStyle(card).direction === 'rtl' ? 1 : -1
+    const rtl = getComputedStyle(card).direction === 'rtl'
     el.style.setProperty('--top', inner ? '0px' : `${toolbarHeight()}px`)
 
     let full = 1
     let range = 1
-    let at = { label: 0, eye: 0, value: 0, scale: 1, send: 0 }
-    let slot = { x: 0, y: 0, width: 1 }
+    let at = { label: 0, value: 0, scale: 1, eyeX: 0, eyeY: 0 }
     let frame = 0
     let tween = 0
     let lastScroll = 0
@@ -380,40 +352,36 @@ export function useWalletHeader(root: RefObject<HTMLDivElement | null>, page: st
       range = Math.max(1, full - FOLDED)
       const middle = (node: HTMLElement) => node.offsetTop + node.offsetHeight / 2
       const scale = 23 / parseFloat(getComputedStyle(value).fontSize)
+      // Folded, the eye sits 16px before Send, on the same centre line.
+      const beside = rtl ? send.offsetLeft + send.offsetWidth + 16 + 11 : send.offsetLeft - 16 - 11
       at = {
         label: 20 - middle(label),
-        eye: FOLDED / 2 - middle(eye),
         value: 42 - (value.offsetHeight * scale) / 2 - value.offsetTop,
         scale,
-        send: send.offsetWidth,
+        eyeX: beside - eye.offsetLeft - eye.offsetWidth / 2,
+        eyeY: middle(send) - middle(eye),
       }
-      if (pocket && flyer) slot = { x: pocket.offsetLeft + flyer.offsetLeft, y: pocket.offsetTop + flyer.offsetTop, width: flyer.offsetWidth || 1 }
       card.style.marginTop = home ? '' : '8px'
       card.style.marginBottom = home ? '' : `${8 - range}px`
     }
     const draw = (past: number, shift = 0) => {
       const t = clamp(past / range)
-      const tab = home ? clamp((past - range + 20) / 40) : 0
       last.current.past = past
       card.toggleAttribute('data-folded', t > 0.12)
       card.style.transform = shift ? `translateY(${shift}px)` : ''
       bg.style.height = `${full + 2 - range * t}px`
       veil.style.opacity = String(clamp(past / 36))
-      veil.style.height = `${82 + 38 * tab}px`
       label.style.transform = `translateY(${at.label * t}px) scale(${1 - 0.12 * t})`
       if (sync) sync.style.opacity = String(clamp(1 - 2.4 * t))
       value.style.transform = `translateY(${at.value * t}px) scale(${1 - (1 - at.scale) * t})`
-      eye.style.transform = `translate(${side * at.send * clamp(t * 1.4 - 0.4)}px, ${at.eye * t}px)`
       const gone = clamp(1 - 2.6 * t)
+      eye.style.transform = `translate(${at.eyeX * t}px, ${at.eyeY * t}px) scale(${1 - 0.08 * t})`
       action.style.opacity = String(gone)
       action.style.visibility = gone ? '' : 'hidden'
       const come = clamp((t - 0.6) / 0.4)
       send.style.opacity = String(come)
       send.style.visibility = come > 0.3 ? 'visible' : 'hidden'
       send.style.transform = `scale(${0.8 + 0.2 * come})`
-      tabs.style.opacity = String(tab)
-      tabs.style.visibility = tab > 0.3 ? 'visible' : 'hidden'
-      tabs.style.transform = `translateY(${-10 * (1 - tab)}px)`
     }
     const pinned = () => (inner ? inner.getBoundingClientRect().top : toolbarHeight())
     const zoomOf = () => card.getBoundingClientRect().width / card.offsetWidth || 1
@@ -421,41 +389,11 @@ export function useWalletHeader(root: RefObject<HTMLDivElement | null>, page: st
 
     const update = () => {
       frame = 0
-      const zoom = zoomOf()
-      const top = pinned()
       const past = position()
       const scroll = inner ? inner.scrollTop : window.scrollY
-      let current = 0
-      el.querySelectorAll<HTMLElement>('[data-spy]').forEach((section, i) => {
-        // The underline starts moving before the next section arrives, so it never jumps.
-        const near = clamp((POCKET + 150 - (section.getBoundingClientRect().top - top) / zoom) / 110)
-        if (i && near) current = i - 1 + near
-      })
-      const thumb = el.querySelector<HTMLElement>('.sheet .card-row .bank-card')
-      const spot = home && thumb ? thumb.getBoundingClientRect() : null
-      const frameBox = card.getBoundingClientRect()
-      last.current.top = frameBox.top
+      last.current.top = card.getBoundingClientRect().top
 
       if (!tween) draw(past)
-      tabs.style.setProperty('--i', String(current))
-      tabs.querySelectorAll('button').forEach((b, i) => b.toggleAttribute('data-current', i === Math.round(current)))
-      if (pocket) {
-        const out = spot ? clamp((184 - (spot.top - top) / zoom) / 64) : 0
-        const lift = -58 * (1 - out)
-        pocket.style.transform = `translateY(${lift}px)`
-        pocket.style.setProperty('--out', String(clamp(out * 2 - 1)))
-        if (spot && thumb && flyer) {
-          // The card in the list becomes the card in the header.
-          const move = out * out * (3 - 2 * out)
-          const x = ((spot.left - frameBox.left) / zoom - slot.x) * (1 - move)
-          const y = ((spot.top - frameBox.top) / zoom - slot.y) * (1 - move) - lift
-          const size = 1 + (spot.width / zoom / slot.width - 1) * (1 - move)
-          flyer.style.transform = out ? `translate(${x}px, ${y}px) scale(${size})` : ''
-          thumb.style.opacity = out ? '0' : ''
-        }
-        pocket.style.visibility = out ? 'visible' : 'hidden'
-        pocket.inert = out < 1
-      }
       if (header && home) {
         const lift = clamp(scroll / 150)
         header.querySelectorAll<HTMLElement>('h1, .search').forEach((node) => {
@@ -500,6 +438,7 @@ export function useWalletHeader(root: RefObject<HTMLDivElement | null>, page: st
       if (!tween) draw(position())
     })
     resize.observe(value)
+    resize.observe(label)
     target.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       cancelAnimationFrame(frame)
@@ -510,21 +449,8 @@ export function useWalletHeader(root: RefObject<HTMLDivElement | null>, page: st
   }, [root, page, enabled, resetKey])
 }
 
-export function scrollToSection(root: HTMLElement | null, index: number) {
-  if (!root) return
-  const inner = innerScroller(root)
-  const section = root.querySelectorAll<HTMLElement>('[data-spy]')[index]
-  const hero = root.querySelector<HTMLElement>('.b-hero, .o-balance')
-  if (index < 0 || !section || !hero) {
-    ;(inner ?? window).scrollTo({ top: 0, behavior: 'smooth' })
-    return
-  }
-  const box = hero.getBoundingClientRect()
-  const zoom = box.width / hero.offsetWidth || 1
-  const rise = new DOMMatrix(getComputedStyle(section).transform).m42 // still on its way in
-  const top = inner ? inner.getBoundingClientRect().top : toolbarHeight()
-  const by = (section.getBoundingClientRect().top - top) / zoom - rise - (index > 1 && hero.querySelector('.b-pocket, .o-pocket') ? POCKET : COMPACT_HOME) - 16
-  ;(inner ?? window).scrollBy({ top: by, behavior: 'smooth' })
+export function scrollToTop(root: HTMLElement | null) {
+  if (root) (innerScroller(root) ?? window).scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 /** A slim bar that slides in with the balance once the main balance has scrolled away. */
