@@ -28,7 +28,7 @@
 /* Greeting */
 .words > span { display: inline-block; white-space: pre; }
 .words.is-playing > span { animation: word-up .6s cubic-bezier(.22, 1, .36, 1) backwards; }
-@keyframes word-up { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } }
+@keyframes word-up { from { opacity: 0; transform: translateY(16px); } }
 
 /* Swipe a payment */
 .swipe { --at: 0px; --k: 0; position: relative; overflow: hidden; margin-inline: -16px; }

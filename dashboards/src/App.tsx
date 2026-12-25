@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { DashboardStateProvider, type DataState } from './DashboardStateContext'
 import { BoldDesktop, BoldMobile } from './Bold'
 import type { Lang } from './data'
@@ -103,7 +103,9 @@ export default function App() {
   const compare = option === 'compare' && !realPhone
   const [peek, setPeek] = useState(false)
   const scale = useScreenScale()
-  useEffect(() => {
+  // Before the first paint, so the drawn phone never flashes up on a real one
+  useLayoutEffect(() => {
+    document.body.style.background = ''
     document.documentElement.classList.toggle('real-phone', realPhone)
     document.documentElement.classList.toggle('has-switch', realPhone && showToolbar)
     const bar = document.querySelector(realPhone && showToolbar ? '.switch-bar' : '.status-bar')

@@ -204,3 +204,26 @@
   .real-phone .b-dock button { height: 44px; }
 }
 @media (max-width: 340px) { [lang='ar'] .mobile .b-bars button, .mobile[lang='ar'] .b-bars button { font-size: 10px; letter-spacing: -.02em; } }
+
+/* Original mobile opening: one panel slides away and the page is already there, in order */
+.mobile:not(.bold) .b-launch.is-panel { background: none; animation: none; overflow: hidden; pointer-events: none; }
+.b-launch.is-panel > .launch-panel { animation: none; position: absolute; inset: 0 0 -28px; border-radius: 0 0 28px 28px; background: var(--fx-top); will-change: transform; }
+.b-launch.is-panel .logo { position: relative; will-change: transform; animation: launch-logo .36s var(--ease) backwards; }
+@keyframes launch-logo { from { opacity: 0; } }
+[data-opening] .mobile-top .logo { visibility: hidden; }
+.mobile.has-motion:not(.bold) :is(.mobile-header h1, .mobile-header .search-wrap, .mobile-top .badge, .quick-item, .quick-send-bar, .quick-send-chip) { animation: none; }
+.mobile.has-motion:not(.bold)[data-enter] .quick-send-bar { animation: settle .46s .2s var(--ease) backwards; }
+.mobile.has-motion:not(.bold)[data-enter] .quick-item { animation: settle .46s calc(.26s + var(--n, 0) * 35ms) var(--ease) backwards; }
+.quick-item:nth-child(2) { --n: 1; }
+.quick-item:nth-child(3) { --n: 2; }
+.quick-item:nth-child(4) { --n: 3; }
+.mobile.has-motion:not(.bold)[data-enter] .mobile-header .search-wrap { animation: settle .46s .38s var(--ease) backwards; }
+.mobile.has-motion:not(.bold)[data-enter] .words > span { animation: word-up .5s var(--ease) backwards; animation-delay: calc(.5s + var(--n, 0) * 45ms) !important; }
+.words > span:nth-child(2) { --n: 1; }
+.words > span:nth-child(n + 3) { --n: 2; }
+.mobile.has-motion:not(.bold)[data-enter] .mobile-top .badge { animation: pop-in .4s .9s var(--ease-pop) backwards; }
+.mobile.has-motion:not(.bold) .mobile-top .icon-button:has(.badge) .icon { animation: none; }
+.mobile.has-motion:not(.bold)[data-enter] .mobile-top .icon-button:has(.badge) .icon { animation: ring .9s 1.2s ease-in-out; }
+.mobile:not(.bold) .o-bg::after { animation-delay: 1.3s; }
+.mobile[data-wait] *, .mobile[data-wait] .o-bg::after { animation-play-state: paused !important; }
+.mobile[data-wait] :is(.b-launch .logo, .o-home-in) { animation-play-state: running !important; }

@@ -76,14 +76,21 @@ export function Reveal({ children, className }: { children: ReactNode; className
 }
 
 /** An amount whose digits roll into place, on first view and whenever it changes. */
-export function Roll({ value }: { value: number }) {
+export function Roll({ value, hold = false }: { value: number; hold?: boolean }) {
   const { hidden, lang } = useDashboard()
   const motion = useContext(MotionContext)
   const [ready, setReady] = useState(!motion)
   useEffect(() => {
-    const id = window.setTimeout(() => setReady(true), 60)
-    return () => window.clearTimeout(id)
-  }, [])
+    let id = 0
+    const start = (ms: number) => { id = window.setTimeout(() => setReady(true), ms) }
+    const lifted = () => start(320) // as the panel clears the card
+    if (hold) document.addEventListener('app-lift', lifted, { once: true })
+    else start(60)
+    return () => {
+      window.clearTimeout(id)
+      document.removeEventListener('app-lift', lifted)
+    }
+  }, [hold])
   // Hiding rolls every digit to a dot, then swaps to a fixed row of dots so its length says nothing.
   const [covered, setCovered] = useState(hidden)
   useEffect(() => {
@@ -306,6 +313,52 @@ export function useOpening(motion: boolean) {
     return () => window.clearTimeout(id)
   }, [motion])
   return { opening, busy }
+}
+
+const HOLD = 420 // the least time the logo is shown
+const PATIENCE = 1100 // the longest the opening waits for pictures
+const LIFT = { duration: 680, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' } as const
+
+/**
+ * Original mobile opening. The page is built and its pictures decoded behind the brand
+ * panel first. Then the panel slides away while the logo travels to the header. Both only
+ * move with transform, so the phone's graphics chip can do the work.
+ */
+export function useLift(root: RefObject<HTMLDivElement | null>, motion: boolean) {
+  const [opening, setOpening] = useState(motion)
+  useEffect(() => {
+    const el = root.current
+    if (!motion || !el) return
+    let off = false
+    let tidy = 0
+    const wait = (ms: number) => new Promise((done) => window.setTimeout(done, ms))
+    const pictures = [...el.querySelectorAll<HTMLImageElement>('.b-launch img, .mobile-top img, .quick-send-bar img')]
+    const ready = Promise.all([document.fonts.ready, ...pictures.map((img) => img.decode().catch(() => undefined))])
+    void Promise.all([wait(HOLD), Promise.race([ready, wait(PATIENCE)])]).then(() => {
+      if (off) return
+      const panel = el.querySelector<HTMLElement>('.launch-panel')
+      const logo = el.querySelector<HTMLElement>('.b-launch .logo')
+      const home = el.querySelector<HTMLElement>('.mobile-top .logo')
+      const a = logo?.getBoundingClientRect()
+      const b = home?.getBoundingClientRect()
+      el.removeAttribute('data-wait')
+      document.dispatchEvent(new Event('app-lift'))
+      panel?.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], LIFT)
+      if (logo && a && b && a.width) {
+        const zoom = a.width / logo.offsetWidth
+        const x = (b.left + b.width / 2 - a.left - a.width / 2) / zoom
+        const y = (b.top + b.height / 2 - a.top - a.height / 2) / zoom
+        logo.animate([{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(${b.width / a.width})` }], LIFT)
+      }
+      void wait(LIFT.duration + 20).then(() => !off && setOpening(false))
+      tidy = window.setTimeout(() => el.removeAttribute('data-enter'), 2300)
+    })
+    return () => {
+      off = true
+      window.clearTimeout(tidy)
+    }
+  }, [root, motion])
+  return opening
 }
 
 const FOLDED = 64 // the balance card once it is part of the header

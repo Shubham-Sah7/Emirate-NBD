@@ -1,6 +1,6 @@
 import { useContext, useRef, useState } from 'react'
 import { Eye, SyncPill, useTabScrub, Words } from './Fine'
-import { BoldTransfer, Launch } from './BoldFlow'
+import { BoldTransfer, LaunchPanel } from './BoldFlow'
 import {
   AccountList,
   BalanceOverview,
@@ -19,7 +19,7 @@ import {
   UserAvatar,
   WealthServices,
 } from './components'
-import { DashboardContext, useDashboard, type NavDestination } from './DashboardStateContext'
+import { useDashboard, type NavDestination } from './DashboardStateContext'
 import { customer, uiText } from './data'
 import {
   clearSurfaceTilt,
@@ -30,7 +30,7 @@ import {
   setSurfaceGlow,
   setSurfaceTilt,
   StickySummary,
-  useOpening,
+  useLift,
   useWalletHeader,
 } from './motion'
 import { IslandToast } from './Details'
@@ -82,7 +82,7 @@ const copy = {
 } as const
 
 /** The balance card. While scrolling it folds into the header and carries the bank card with it. */
-function WalletBalance() {
+function WalletBalance({ opening }: { opening: boolean }) {
   const { hidden, toggleHidden, totalBalance, lang, setNavTab, dataState } = useDashboard()
   const motion = useContext(MotionContext)
   const bgRef = useRef<HTMLDivElement>(null)
@@ -104,14 +104,14 @@ function WalletBalance() {
       <div className="balance-label">
         <span className="balance-label-group">
           {uiText[lang].totalAvailable}
-          <SyncPill busy={dataState === 'loading'} label={uiText[lang].syncedShort} />
+          <SyncPill busy={opening || dataState === 'loading'} label={uiText[lang].syncedShort} />
         </span>
         <button type="button" className="icon-button balance-eye" onClick={toggleHidden} aria-label={hidden ? t.show : t.hide}>
           <Eye closed={hidden} />
         </button>
       </div>
       <div className="balance-value">
-        {dataState === 'loading' ? <div className="o-ghost" /> : <Roll value={totalBalance} />}
+        {dataState === 'loading' ? <div className="o-ghost" /> : <Roll value={totalBalance} hold={opening} />}
       </div>
       <button type="button" className="balance-action" onClick={() => setNavTab('accounts')}>
         {uiText[lang].viewDetails}
@@ -125,20 +125,12 @@ function WalletBalance() {
 }
 
 export default function Mobile({ previewOnly = false }: { previewOnly?: boolean }) {
-  const dashboard = useDashboard()
-  const { opening, busy } = useOpening(motionAllowed && !previewOnly)
-  return (
-    <DashboardContext value={busy ? { ...dashboard, dataState: 'loading' } : dashboard}>
-      <MobileScreen previewOnly={previewOnly} opening={opening} />
-    </DashboardContext>
-  )
-}
-
-function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening: boolean }) {
   const { brand, navTab, setNavTab, setActiveModal, lang, hidden, dataState } = useDashboard()
   const [payee, setPayee] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const motion = motionAllowed && !previewOnly
+  const opening = useLift(root, motion)
+  const first = motion ? '' : undefined // both are taken off by useLift once the opening has run
   const home = navTab === 'home'
   const bar = useRef<HTMLElement>(null)
   useTabScrub(bar, motion, (i) => setNavTab(tabs[i].id))
@@ -146,8 +138,8 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
 
   return (
     <MotionContext value={motion}>
-    <div ref={root} className={`mobile${motion ? ' has-motion' : ''}`} data-brand={brand}>
-      {opening && <Launch />}
+    <div ref={root} className={`mobile${motion ? ' has-motion' : ''}`} data-brand={brand} data-wait={first} data-enter={first} data-opening={opening || undefined}>
+      {opening && <LaunchPanel />}
       <StatusBar />
       <div className="mobile-scroll">
         {!previewOnly && !motion && <StickySummary watch=".balance-value" />}
@@ -165,7 +157,7 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
             </button>
           </div>
           <h1>
-            <Words text={uiText[lang].greeting(lang === 'ar' ? customer.name.ar : customer.name.en)} play={opening} />
+            <Words text={uiText[lang].greeting(lang === 'ar' ? customer.name.ar : customer.name.en)} play={false} />
           </h1>
           <SearchField
             placeholder={uiText[lang].searchMobile}
@@ -173,7 +165,7 @@ function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening:
         </header>
         )}
         <div className="o-start" />
-        {motion && <WalletBalance />}
+        {motion && <WalletBalance opening={opening} />}
         <div className={motion ? (home ? 'o-home-in' : 'b-sub') : undefined} key={navTab}>
         {navTab === 'home' ? (
           <>

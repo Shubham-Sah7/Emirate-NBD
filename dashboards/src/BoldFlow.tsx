@@ -56,6 +56,16 @@ export function Orb({ size = 40 }: { size?: number }) {
   )
 }
 
+/** The still brand screen. useLift moves its two parts. */
+export function LaunchPanel() {
+  return (
+    <div className="b-launch is-panel" aria-hidden="true">
+      <i className="launch-panel" />
+      <Logo height={52} />
+    </div>
+  )
+}
+
 export function Launch() {
   const overlay = useRef<HTMLDivElement>(null)
   useLogoFlight(overlay)
