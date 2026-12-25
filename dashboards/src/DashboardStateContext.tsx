@@ -22,6 +22,7 @@ export type ActiveModal =
   | { type: 'transaction'; tx: TransactionItem }
   | { type: 'manage-card'; cardId: string }
   | { type: 'pay-card' }
+  | { type: 'offer'; id: string }
   | null
 
 export interface DashboardContextValue {
@@ -43,6 +44,10 @@ export interface DashboardContextValue {
   offerDismissed: boolean
   dismissOffer: () => void
   restoreOffer: () => void
+  activeOffers: string[]
+  activateOffer: (id: string) => void
+  /** Opens the offer on the phone, or the offers page on desktop. */
+  openOffer: (e: { currentTarget: unknown }, id: string) => void
   searchQuery: string
   setSearchQuery: (q: string) => void
   activeModal: ActiveModal
@@ -80,6 +85,9 @@ export const DashboardContext = createContext<DashboardContextValue>({
   offerDismissed: false,
   dismissOffer: () => {},
   restoreOffer: () => {},
+  activeOffers: [],
+  activateOffer: () => {},
+  openOffer: () => {},
   searchQuery: '',
   setSearchQuery: () => {},
   activeModal: null,
@@ -122,6 +130,7 @@ export function DashboardStateProvider({
     'qa-beneficiary',
   ])
   const [offerDismissed, setOfferDismissed] = useState(false)
+  const [activeOffers, setActiveOffers] = useState<string[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [activeModal, setActiveModal] = useState<ActiveModal>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -264,6 +273,10 @@ export function DashboardStateProvider({
         offerDismissed,
         dismissOffer: () => setOfferDismissed(true),
         restoreOffer: () => setOfferDismissed(false),
+        activeOffers,
+        activateOffer: (id) => setActiveOffers((all) => [...all, id]),
+        openOffer: (e, id) =>
+          (e.currentTarget as Element).closest('.mobile') ? setActiveModal({ type: 'offer', id }) : setNavTab('offers'),
         searchQuery,
         setSearchQuery,
         activeModal,

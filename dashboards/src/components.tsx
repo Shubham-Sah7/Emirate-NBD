@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
 import { Tick } from './Details'
 import { SwipeRow, type SwipeAction } from './Fine'
 import { Roll } from './motion'
@@ -955,7 +955,7 @@ export function NotificationList({ limit = 3 }: { limit?: number }) {
 }
 
 export function OfferCard() {
-  const { brand, lang, offerDismissed, dismissOffer, restoreOffer, setNavTab } = useDashboard()
+  const { brand, lang, offerDismissed, dismissOffer, restoreOffer, activeOffers, openOffer } = useDashboard()
   const { main } = initialOffers
 
   if (offerDismissed) {
@@ -971,10 +971,10 @@ export function OfferCard() {
 
   return (
     <div className="offer-wrap">
-      <button className="offer" onClick={() => setNavTab('offers')}>
+      <button className="offer" onClick={(e) => openOffer(e, main.id)}>
         <img src={`/brand/${brand}-offer.jpg`} alt="" />
         <span className="offer-text">
-          <span>{main.tag[lang]}</span>
+          <span>{main.tag[lang]}{activeOffers.includes(main.id) && ` · ${uiText[lang].offerActive}`}</span>
           <b>{main.title[lang]}</b>
           <span>{main.detail[brand][lang]}</span>
         </span>
@@ -997,13 +997,13 @@ function LinkRows({
   onClick,
 }: {
   items: { title: string; detail: string; icon: string }[]
-  onClick?: (title: string) => void
+  onClick?: (title: string, e: ReactMouseEvent) => void
 }) {
   return (
     <ul className="rows">
       {items.map((item) => (
         <li key={item.title}>
-          <button className="row" onClick={() => onClick?.(item.title)}>
+          <button className="row" onClick={(e) => onClick?.(item.title, e)}>
             <span className="tile">
               <Icon name={item.icon} />
             </span>
@@ -1020,13 +1020,13 @@ function LinkRows({
 }
 
 export function MoreOffers() {
-  const { setNavTab, lang } = useDashboard()
+  const { openOffer, lang } = useDashboard()
   const localized = initialOffers.more.map((o) => ({
     title: o.title[lang],
     detail: o.detail[lang],
     icon: o.icon,
   }))
-  return <LinkRows items={localized} onClick={() => setNavTab('offers')} />
+  return <LinkRows items={localized} onClick={(title, e) => openOffer(e, initialOffers.more.find((o) => o.title[lang] === title)!.id)} />
 }
 
 export function WealthServices() {

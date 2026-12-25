@@ -8,15 +8,25 @@ import './fine.css'
 
 /* ---------- Shared elements: what you tapped becomes what opens ---------- */
 
-let origin: { rect: DOMRect; at: number; kind: 'card' | 'payee' } | null = null
+type Piece = 'card' | 'payee' | 'tile' | 'sum' | 'photo'
+
+let origin: { at: number; rects: Partial<Record<Piece, DOMRect>> } | null = null
 window.addEventListener(
   'click',
   (e) => {
     const on = e.target as Element
     const card = on.closest('.card-row, .fly-card')?.querySelector('.bank-card') ?? on.closest('.b-card')
     const payee = on.closest('.quick-send-chip:not(.is-add), .b-send button:not(.is-new)')?.querySelector('span')
-    const from = card ?? payee
-    origin = from ? { rect: from.getBoundingClientRect(), at: performance.now(), kind: card ? 'card' : 'payee' } : null
+    const row = on.closest('.row, .b-activity button')
+    const pieces: Record<Piece, Element | null | undefined> = {
+      card,
+      payee,
+      tile: row?.querySelector('.tile'),
+      sum: row?.querySelector('.amount'),
+      photo: on.closest('.offer, .b-offer-main')?.querySelector('img'),
+    }
+    origin = { at: performance.now(), rects: {} }
+    for (const [name, el] of Object.entries(pieces)) if (el) origin.rects[name as Piece] = el.getBoundingClientRect()
   },
   true,
 )
@@ -44,19 +54,19 @@ function restingPlace(el: HTMLElement, root: HTMLElement) {
 const COPIED = ['background', 'color', 'borderRadius', 'font', 'display', 'placeItems', 'boxShadow'] as const
 
 /** Flies a copy from the tapped element to `target`, which stays hidden until it lands. */
-export function useArrival(target: RefObject<HTMLElement | null>, kind: 'card' | 'payee') {
+export function useArrival(target: RefObject<HTMLElement | null>, kind: Piece) {
   const motion = useContext(MotionContext)
   useLayoutEffect(() => {
     const el = target.current
     const root = el?.closest<HTMLElement>('.mobile')
-    const from = origin
-    if (!motion || !el || !root || !from || from.kind !== kind || performance.now() - from.at > 500) return
+    const from = origin?.rects[kind]
+    if (!motion || !el || !root || !from || performance.now() - origin!.at > 500) return
     const box = root.getBoundingClientRect()
     const zoom = box.width / root.offsetWidth || 1
     const to = restingPlace(el, root)
     const copy = el.cloneNode(true) as HTMLElement
     const look = getComputedStyle(el)
-    if (kind === 'payee') for (const name of COPIED) copy.style[name] = look[name]
+    if (kind !== 'card' && kind !== 'photo') for (const name of COPIED) copy.style[name] = look[name]
     Object.assign(copy.style, {
       position: 'absolute', zIndex: '58', margin: '0', maxWidth: 'none', pointerEvents: 'none', transformOrigin: '0 0',
       left: `${to.x}px`, top: `${to.y}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px`,
@@ -65,9 +75,9 @@ export function useArrival(target: RefObject<HTMLElement | null>, kind: 'card' |
     copy.classList.add('in-flight')
     root.append(copy)
     el.classList.add('is-awaited')
-    const dx = (from.rect.left - box.left) / zoom - to.x
-    const dy = (from.rect.top - box.top) / zoom - to.y
-    const size = from.rect.width / zoom / el.offsetWidth
+    const dx = (from.left - box.left) / zoom - to.x
+    const dy = (from.top - box.top) / zoom - to.y
+    const size = from.width / zoom / el.offsetWidth
     const lean = kind === 'card' ? 'perspective(900px) rotateX(16deg) rotateY(-10deg)' : ''
     const flight = copy.animate(
       [
@@ -75,7 +85,7 @@ export function useArrival(target: RefObject<HTMLElement | null>, kind: 'card' |
         { transform: `translate(${dx * 0.32}px, ${dy * 0.3 - 14}px) scale(${size + (1 - size) * 0.7}) ${lean}`, offset: 0.45 },
         { transform: 'none' },
       ],
-      { duration: kind === 'card' ? 620 : 520, easing: 'cubic-bezier(.3, .9, .3, 1)' },
+      { duration: kind === 'card' || kind === 'photo' ? 620 : 520, easing: 'cubic-bezier(.3, .9, .3, 1)' },
     )
     const land = () => {
       copy.remove()

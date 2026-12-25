@@ -14,6 +14,7 @@ import {
 import { useDashboard } from './DashboardStateContext'
 import { LiveCard, Sheet, Tick } from './Details'
 import { BusyButton, MotionContext } from './motion'
+import { OfferPage, Receipt } from './Opens'
 import { ALL_QUICK_ACTIONS, beneficiaries, customer, formatAmount, serviceCatalog, uiText, wealthProducts } from './data'
 
 export function SubScreenShell({
@@ -412,7 +413,6 @@ export function DashboardModal() {
     toggleCardFreeze,
     payCardDue,
     markAllRead,
-    showToast,
   } = useDashboard()
 
   // The last dialog stays on screen while it leaves.
@@ -547,50 +547,8 @@ export function DashboardModal() {
           )
         })()}
 
-        {modal.type === 'transaction' && (
-          <>
-            <div className="modal-head">
-              <h3>{t(modal.tx.party, modal.tx.partyAr ?? modal.tx.party)}</h3>
-              <button type="button" className="text-button" onClick={() => setActiveModal(null)}>
-                {t('Close', 'إغلاق')}
-              </button>
-            </div>
-            <p className="modal-sub">
-              {modal.tx.detail[brand][lang]} · {modal.tx.date[lang]}
-            </p>
-            <div className="modal-amount">
-              <Amount
-                value={modal.tx.amount}
-                signed
-                declined={modal.tx.status === 'Declined'}
-              />
-            </div>
-            <div className="modal-meta-box">
-              <div>
-                <span>{t('Account or card', 'الحساب أو البطاقة')}</span>
-                <strong><bdi dir="ltr">{lang === 'ar' ? modal.tx.cardOrAccount.replace(/^[^•]*/, '') : modal.tx.cardOrAccount}</bdi></strong>
-              </div>
-              <div>
-                <span>{t('Status', 'الحالة')}</span>
-                <strong>{uiText[lang].statusMap[modal.tx.status]}</strong>
-              </div>
-              <div>
-                <span>{t('Category', 'الفئة')}</span>
-                <strong>{modal.tx.category[lang]}</strong>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="button is-secondary"
-              onClick={() => {
-                showToast(t('Receipt downloaded', 'تم تنزيل الإيصال'))
-                setActiveModal(null)
-              }}
-            >
-              {t('Download receipt', 'تنزيل الإيصال')}
-            </button>
-          </>
-        )}
+        {modal.type === 'transaction' && <Receipt key={modal.tx.id} tx={modal.tx} />}
+        {modal.type === 'offer' && <OfferPage key={modal.id} id={modal.id} />}
     </Sheet>
   )
 }

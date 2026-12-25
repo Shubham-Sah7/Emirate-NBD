@@ -32,6 +32,7 @@ import {
   StickySummary,
   useLift,
   useWalletHeader,
+  useWay,
 } from './motion'
 import { IslandToast } from './Details'
 import {
@@ -133,6 +134,7 @@ export default function Mobile({ previewOnly = false }: { previewOnly?: boolean 
   const first = motion ? '' : undefined // both are taken off by useLift once the opening has run
   const home = navTab === 'home'
   const bar = useRef<HTMLElement>(null)
+  const way = useWay(navTab, tabs.map((tab) => tab.id))
   useTabScrub(bar, motion, (i) => setNavTab(tabs[i].id))
   useWalletHeader(root, navTab, motion, `${lang}-${brand}-${hidden}-${dataState}`)
 
@@ -166,7 +168,7 @@ export default function Mobile({ previewOnly = false }: { previewOnly?: boolean 
         )}
         <div className="o-start" />
         {motion && <WalletBalance opening={opening} />}
-        <div className={motion ? (home ? 'o-home-in' : 'b-sub') : undefined} key={navTab}>
+        <div className={motion ? (home ? 'o-home-in' : 'b-sub') : undefined} data-way={way} key={navTab}>
         {navTab === 'home' ? (
           <>
             {!motion && <BalanceOverview action={uiText[lang].viewDetails} />}

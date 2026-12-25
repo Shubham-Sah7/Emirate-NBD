@@ -1,0 +1,58 @@
+/* Receipt */
+.desktop .receipt-tile { display: none; }
+.receipt-sum { display: inline-block; white-space: nowrap; }
+.mobile .modal-head:has(.receipt-tile) { gap: 12px; }
+.mobile .modal-head:has(.receipt-tile) h3 { flex: 1; min-width: 0; }
+
+/* Offer page */
+.has-motion .modal-card:has(.offer-page) { padding: 0; gap: 0; }
+.modal-card:has(.offer-page) { padding: 0; }
+.modal-card:has(.offer-page) > .sheet-grip { position: absolute; z-index: 2; top: 10px; left: 50%; margin: 0 0 0 -20px; background: #fff; opacity: .9; }
+.modal-card:has(.offer-page) { position: relative; }
+.offer-hero { flex: none; overflow: hidden; border-radius: 40px 40px 0 0; touch-action: none; }
+.offer-hero img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: 50% 55%; }
+.bold .offer-hero { background: var(--b-grad-diagonal); }
+.bold .offer-hero img { mix-blend-mode: luminosity; opacity: .75; }
+.offer-hero.is-icon { height: 168px; display: grid; place-items: center; background: var(--color-brand-primary); }
+.bold .offer-hero.is-icon { background: var(--b-grad-diagonal); }
+.offer-hero .tile { width: 80px; height: 80px; border: 0; border-radius: 50%; background: #fff; color: var(--color-brand-primary); }
+.offer-page-close { position: absolute; top: 14px; inset-inline-end: 14px; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #14202e; text-align: center; }
+.offer-page-body { display: grid; gap: 20px; padding: 20px 22px 26px; }
+.offer-page-tag { font: var(--type-label); color: var(--color-text-secondary); }
+.offer-page h3 { margin: 2px 0 4px; font: var(--type-heading-1); text-wrap: balance; }
+.bold .offer-page h3 { font-size: 24px; line-height: 32px; font-weight: 800; }
+.offer-page p { font: var(--type-body-small); color: var(--color-text-secondary); }
+.offer-page ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.offer-page li { display: flex; align-items: center; gap: 12px; font: var(--type-body); }
+.offer-page li > i { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font: var(--type-label); font-style: normal; background: var(--color-background-secondary); color: var(--color-text-link); transition: background .3s, color .3s; }
+.bold .offer-page li > i { background: var(--b-tint); color: var(--b-ink); }
+.offer-page li[data-done] > i { background: var(--color-brand-primary); color: #fff; animation: pop-in .4s var(--ease-pop); }
+.has-motion .offer-page-close { animation: pop-in .35s .4s var(--ease-pop) backwards; }
+.has-motion .offer-page-body > * { animation: settle .5s .16s var(--ease) backwards; }
+.has-motion .offer-page-body > :nth-child(2) { animation-delay: .22s; }
+.has-motion .offer-page-body > :nth-child(3) { animation-delay: .28s; }
+
+/* Pages arrive from the side they sit on in the bottom menu */
+.has-motion .mobile-scroll { overflow-x: clip; }
+.mobile.has-motion [data-way] { animation: page-side .4s var(--ease) backwards; }
+[data-way='1'] { --go: 44px; }
+[data-way='-1'] { --go: -44px; }
+[dir='rtl'] [data-way='1'], [dir='rtl'][data-way='1'] { --go: -44px; }
+[dir='rtl'] [data-way='-1'], [dir='rtl'][data-way='-1'] { --go: 44px; }
+@keyframes page-side { from { opacity: 0; transform: translateX(var(--go)); } }
+
+/* The page behind dims on its own, so the sheet is solid from the first frame */
+.mobile.has-motion .modal-backdrop:not(.is-leaving) { animation: dim .25s ease-out; }
+@keyframes dim { from { background-color: transparent; } }
+.modal-card:has(.offer-page) { border: 0; }
+.bold .offer-hero { border-radius: var(--b-r) var(--b-r) 0 0; }
+.offer-hero .tile.tile { width: 80px; height: 80px; }
+/* Activate stays in reach on short phones while the steps scroll */
+.offer-page-body > :last-child { position: sticky; bottom: 12px; box-shadow: 0 0 0 14px var(--color-surface-default); }
+.offer-page-body > .sheet-paid { background: var(--color-surface-default); }
+.mobile .modal-card { scrollbar-width: none; }
+.mobile .modal-card::-webkit-scrollbar { display: none; }
+@media (max-height: 500px) {
+  .offer-hero img { aspect-ratio: 3.6; }
+  .offer-hero.is-icon { height: 116px; }
+}

@@ -26,7 +26,7 @@ import {
   type CardItem,
 } from './data'
 import { StatusBar } from './Mobile'
-import { MotionContext, motionAllowed, Reveal, Roll, scrollToTop, StickySummary, useCollapsingHero, useOpening } from './motion'
+import { MotionContext, motionAllowed, Reveal, Roll, scrollToTop, StickySummary, useCollapsingHero, useOpening, useWay } from './motion'
 import {
   AccountsSubScreen,
   CardsSubScreen,
@@ -394,7 +394,7 @@ function SendAgain({ onPick }: { onPick?: (payee: number) => void }) {
 }
 
 function Offer() {
-  const { brand, lang, offerDismissed, dismissOffer, restoreOffer, setNavTab } = useDashboard()
+  const { brand, lang, offerDismissed, dismissOffer, restoreOffer, activeOffers, openOffer } = useDashboard()
   if (offerDismissed) {
     return (
       <div className="b-offer-hidden">
@@ -405,11 +405,11 @@ function Offer() {
   }
   return (
     <section className="b-offer">
-      <button type="button" className="b-offer-main" onClick={() => setNavTab('offers')}>
+      <button type="button" className="b-offer-main" onClick={(e) => openOffer(e, initialOffers.main.id)}>
         <span className="b-offer-copy">
           <strong dir="ltr">10%</strong>
           <b>{copy[lang].offerRest}</b>
-          <span>{initialOffers.main.detail[brand][lang]}</span>
+          <span>{activeOffers.includes(initialOffers.main.id) && `${uiText[lang].offerActive} · `}{initialOffers.main.detail[brand][lang]}</span>
         </span>
         <img src={`/brand/${brand}-offer.jpg`} alt="" />
       </button>
@@ -493,6 +493,7 @@ function BoldMobileScreen({ previewOnly, opening }: { previewOnly: boolean; open
   useCollapsingHero(root, home, motion, `${navTab}-${lang}-${brand}-${hidden}-${dataState}-${search}`)
   const tabs = destinations.filter((d) => d.dock)
   const activeTab = navTab === 'accounts' || navTab === 'cards' ? 'home' : navTab
+  const way = useWay(navTab, tabs.map((d) => d.id))
   return (
     <MotionContext value={motion}>
       <div ref={root} className={`mobile bold${motion ? ' has-motion' : ''}`} data-brand={brand}>
@@ -526,7 +527,7 @@ function BoldMobileScreen({ previewOnly, opening }: { previewOnly: boolean; open
             )}
           </header>
           {home ? (
-            <main className="b-stack">
+            <main className="b-stack" data-way={way}>
               <DueBanner />
               <Reveal>
                 <Heading title={uiText[lang].accounts} target="accounts" />
@@ -549,7 +550,7 @@ function BoldMobileScreen({ previewOnly, opening }: { previewOnly: boolean; open
               </Reveal>
             </main>
           ) : (
-            <div className="b-sub" key={navTab}>
+            <div className="b-sub" data-way={way} key={navTab}>
               {navTab === 'transfer' ? <BoldTransfer payee={payee} onPayee={setPayee} /> : <SubScreen />}
             </div>
           )}

@@ -149,6 +149,15 @@ export function BusyButton({ children, onDone }: { children: ReactNode; onDone: 
   )
 }
 
+/** Which way a page should arrive: 1 when it sits further along the menu, -1 when it is further back. */
+const MENU_ORDER = ['home', 'accounts', 'cards']
+export function useWay(page: string, menu: string[]) {
+  const order = [...MENU_ORDER, ...menu.filter((id) => !MENU_ORDER.includes(id))]
+  const [seen, setSeen] = useState<{ page: string; way?: number }>({ page })
+  if (seen.page !== page) setSeen({ page, way: Math.sign(order.indexOf(page) - order.indexOf(seen.page)) })
+  return seen.way
+}
+
 const BAR = 56 // header row
 const COMPACT = 72 // header row only: the balance is the one thing that stays
 const COMPACT_SEARCH = 132 // header row + open search field

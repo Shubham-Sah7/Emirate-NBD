@@ -71,6 +71,7 @@ export const uiText = {
     emptyCards: 'No cards linked yet.',
     emptyTransactions: 'No recent transactions to display.',
     travelOfferHidden: 'Travel offer hidden',
+    offerActive: 'Activated',
     restoreOffer: 'Restore',
     searchNoMatches: 'No matches for',
     searchEmptyHint: 'Try searching "DEWA", "Sara", "Approval", "Covered", or "IBAN".',
@@ -155,6 +156,7 @@ export const uiText = {
     emptyAccounts: 'لا توجد حسابات إيداع نشطة مرتبطة.',
     emptyCards: 'لا توجد بطاقات مرتبطة حتى الآن.',
     emptyTransactions: 'لا توجد معاملات حديثة لعرضها.',
+    offerActive: 'مفعّل',
     travelOfferHidden: 'تم إخفاء عرض السفر',
     restoreOffer: 'استعادة',
     searchNoMatches: 'لا توجد نتائج لـ',
@@ -444,6 +446,7 @@ export interface OfferItem {
   title: Record<Lang, string>
   detail: Record<Lang, string>
   icon: string
+  steps: Record<Lang, string[]>
 }
 
 export const initialOffers = {
@@ -461,6 +464,10 @@ export const initialOffers = {
         ar: 'مع بطاقة كاش باك بلس المغطاة، حتى 31 يناير',
       },
     },
+    steps: {
+      en: ['Activate the offer', 'Book flights or hotels with your card', 'Get 10% back on your card'],
+      ar: ['فعّل العرض', 'احجز الرحلات أو الفنادق ببطاقتك', 'استرد 10% على بطاقتك'],
+    },
   },
   more: [
     {
@@ -468,12 +475,20 @@ export const initialOffers = {
       title: { en: 'Buy one, get one free dining', ar: 'اشترِ وجبة واحصل على الثانية مجاناً' },
       detail: { en: 'At 40 restaurants across the UAE', ar: 'في 40 مطعماً في جميع أنحاء الإمارات' },
       icon: 'restaurant',
+      steps: {
+        en: ['Activate the offer', 'Pay with your card at a listed restaurant', 'Your second meal is free'],
+        ar: ['فعّل العرض', 'ادفع ببطاقتك في أحد المطاعم المشاركة', 'وجبتك الثانية مجاناً'],
+      },
     },
     {
       id: 'offer-2',
       title: { en: '5% cashback on groceries', ar: 'استرداد نقدي 5% على البقالة' },
       detail: { en: 'Every weekend in January', ar: 'كل عطلة نهاية أسبوع في يناير' },
       icon: 'redeem',
+      steps: {
+        en: ['Activate the offer', 'Buy groceries with your card at the weekend', 'Get 5% back on your card'],
+        ar: ['فعّل العرض', 'اشترِ البقالة ببطاقتك في عطلة الأسبوع', 'استرد 5% على بطاقتك'],
+      },
     },
   ] as OfferItem[],
 }
