@@ -16,7 +16,7 @@ export default function Desktop() {
             <LanguageButton />
             <NotificationButton />
             <button className="icon-button" aria-label={t.settings}><Icon name="settings" /></button>
-            <button className="profile"><span className="avatar">{t.initial}</span>{t.customer}</button>
+            <button className="profile"><span className="avatar"><img src="/avatar.jpg" alt="" /></span>{t.customer}</button>
             <button className="logout"><Icon name="logout" size={22} />{t.logout}</button>
           </div>
         </div>

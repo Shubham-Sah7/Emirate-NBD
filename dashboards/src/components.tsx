@@ -4,7 +4,6 @@ import {
   ALL_QUICK_ACTIONS,
   beneficiaries,
   cashFlowMonths,
-  customer,
   formatAmount,
   initialOffers,
   pendingApprovals,
@@ -60,7 +59,7 @@ export function NotificationBell({ size = 24 }: { size?: number }) {
 export function UserAvatar() {
   return (
     <span className="avatar" aria-hidden="true">
-      {customer.initial}
+      <img src="/avatar.jpg" alt="" />
     </span>
   )
 }

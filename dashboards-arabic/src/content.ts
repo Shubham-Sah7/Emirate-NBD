@@ -6,7 +6,6 @@ type Status = 'completed' | 'pending' | 'declined'
 
 const en = {
   customer: 'Shubham',
-  initial: 'S',
   greeting: 'Good morning, Shubham',
   date: 'Thursday, 24 December 2026',
   hijri: '15 Rajab 1448 AH',
@@ -90,7 +89,6 @@ export type Content = typeof en
 
 const ar: Content = {
   customer: 'راشد المنصوري',
-  initial: 'ر',
   greeting: 'صباح الخير، راشد',
   date: 'الخميس، 24 ديسمبر 2026',
   hijri: '15 رجب 1448 هـ',

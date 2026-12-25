@@ -37,7 +37,7 @@ export default function Mobile() {
             <Logo height={36} />
             <LanguageButton />
             <NotificationButton />
-            <button className="avatar" aria-label={t.profile}>{t.initial}</button>
+            <button className="avatar" aria-label={t.profile}><img src="/avatar.jpg" alt="" /></button>
           </div>
           <h1>{t.greeting}</h1>
           <SearchField placeholder={t.searchShort} />

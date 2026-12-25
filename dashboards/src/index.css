@@ -44,6 +44,7 @@ ul { list-style: none; }
 .desktop-header .badge { box-shadow: 0 0 0 2px var(--color-header-background); }
 .avatar-btn { flex: none; display: inline-flex; padding: 0; border-radius: var(--shape-avatar); }
 .avatar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--shape-avatar); background: var(--color-avatar-background); color: var(--color-avatar-content); font: var(--type-button); }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .text-button { flex: none; min-height: 44px; display: inline-flex; align-items: center; color: var(--color-text-link); font: var(--type-button); }
 .text-button:hover, .balance-action:hover { text-decoration: underline; }
 .button { flex: none; min-height: 44px; padding: 0 var(--spacing-16); border-radius: var(--radius-medium); font: var(--type-button); display: inline-flex; align-items: center; justify-content: center; }

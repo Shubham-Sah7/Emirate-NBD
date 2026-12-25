@@ -428,7 +428,7 @@ function Avatar() {
   const { lang, setNavTab } = useDashboard()
   return (
     <button type="button" className="b-avatar" onClick={() => setNavTab('accounts')} aria-label={uiText[lang].accounts}>
-      {lang === 'ar' ? customer.name.ar.slice(0, 1) : customer.initial}
+      <img src="/avatar.jpg" alt="" />
     </button>
   )
 }

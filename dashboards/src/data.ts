@@ -5,7 +5,6 @@ export type Lang = 'en' | 'ar'
 
 export const customer = {
   name: { en: 'Shubham', ar: 'شوبهام' },
-  initial: 'S',
 }
 
 export const uiText = {

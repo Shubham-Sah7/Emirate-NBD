@@ -47,6 +47,7 @@ i { font-style: normal; }
 .icon-button { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-medium); }
 .badge { position: absolute; top: 4px; inset-inline-end: 3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--radius-full); background: var(--color-brand-accent); color: var(--color-brand-on-accent); font: 600 11px/18px var(--font-figures); text-align: center; }
 .avatar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--shape-avatar); background: var(--color-avatar-background); color: var(--color-avatar-content); font: var(--type-button); }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .language { min-height: 44px; padding: 0 var(--spacing-8); font: var(--type-button); white-space: nowrap; }
 .language:lang(en) { font-family: var(--font-figures); font-size: 13px; font-weight: 600; }
 .language:lang(ar) { font-family: var(--font-arabic), sans-serif; }

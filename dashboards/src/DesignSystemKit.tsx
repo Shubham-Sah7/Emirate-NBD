@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Icon } from './components'
+import { Icon, UserAvatar } from './components'
 import { beneficiaries, type Lang } from './data'
 import { type Brand } from './design/theme'
 
@@ -204,7 +204,7 @@ export function NavigationSystemShowcase({ lang }: { brand: Brand; lang: Lang })
               className="ds-profile-trigger"
               onClick={() => setProfileOpen((v) => !v)}
             >
-              <span className="avatar">S</span>
+              <UserAvatar />
               <div>
                 <strong>{c.profileName}</strong>
                 <span>{c.profileTier}</span>

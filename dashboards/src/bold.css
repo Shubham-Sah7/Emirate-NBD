@@ -53,7 +53,8 @@
 .bold[data-brand='enbd'] .b-top > .logo { filter: brightness(0) invert(1); }
 .b-top .icon-button { width: 48px; height: 48px; border-radius: 50%; background: var(--b-glass); color: #fff; }
 .b-top .badge { top: -2px; inset-inline-end: -2px; background: #fff; color: var(--b-ink); box-shadow: none; }
-.b-avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--b-ink); font-weight: 800; font-size: 18px; text-align: center; }
+.b-avatar { flex: none; width: 48px; height: 48px; padding: 2px; border-radius: 50%; background: #fff; }
+.b-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .bold .b-hero :focus-visible { outline-color: #fff; }
 .b-greeting { font-size: 17px; line-height: 26px; font-weight: 700; }
 .b-balance-label { display: flex; align-items: center; gap: 4px; font-size: 15px; line-height: 24px; }
