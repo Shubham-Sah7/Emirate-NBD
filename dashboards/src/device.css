@@ -180,3 +180,27 @@
   .real-phone .flow-amount output { font-size: 40px; line-height: 42px; }
   .real-phone .flow-from { margin-top: 8px; }
 }
+
+/* Wealth on phones: the name gets the full width, value and return sit under it */
+.mobile .wealth-rows .row { flex-wrap: wrap; row-gap: 4px; }
+.mobile .wealth-rows .row-text { flex: 1 1 calc(100% - 60px); max-width: calc(100% - 60px); }
+.mobile .wealth-rows .tile { align-self: flex-start; }
+.mobile .wealth-rows .row-end { flex: 1; margin-inline-start: 52px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mobile.bold .wealth-rows .row-text { flex-basis: calc(100% - 68px); max-width: calc(100% - 68px); }
+.mobile.bold .wealth-rows .row-end { margin-inline-start: 60px; }
+
+@media (max-width: 359px) {
+  .mobile .b-flow dl { gap: 16px; }
+  .mobile .b-flow dd { font-size: 21px; }
+  .mobile .b-flow dd .amount small, .mobile .b-flow dd .amount .amount-dec { font-size: 12px; }
+}
+
+/* Phone held sideways: a slimmer menu leaves room for the page */
+@media (max-height: 500px) {
+  .real-phone .tab-bar { height: 50px; padding-block: 3px; }
+  .real-phone .tab-bar button { min-height: 44px; }
+  .real-phone .tab-bar button, .real-phone .tab-bar .tab-pill { flex-direction: row; gap: 6px; }
+  .real-phone .b-dock { padding: 4px; }
+  .real-phone .b-dock button { height: 44px; }
+}
+@media (max-width: 340px) { [lang='ar'] .mobile .b-bars button, .mobile[lang='ar'] .b-bars button { font-size: 10px; letter-spacing: -.02em; } }

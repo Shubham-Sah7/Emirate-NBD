@@ -144,7 +144,7 @@ export function WealthSubScreen() {
       }
     >
       <div className="panel">
-        <ul className="rows">
+        <ul className="rows wealth-rows">
           {items.map((item) => (
             <li key={item.title} className="row">
               <span className="tile">

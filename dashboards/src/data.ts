@@ -110,7 +110,7 @@ export const uiText = {
   ar: {
     dateLabel: 'الخميس، 24 ديسمبر 2026',
     greeting: (name: string) => `صباح الخير، ${name}`,
-    searchMobile: 'ابحث في الحسابات والموافقات والمستفيدين',
+    searchMobile: 'ابحث في الحسابات والبطاقات',
     searchDesktop: 'ابحث في الحسابات والمعاملات والموافقات والمستفيدين',
     totalAvailable: 'إجمالي الرصيد المتاح',
     viewDetails: 'عرض التفاصيل',
@@ -409,7 +409,7 @@ export interface MessageItem {
 export const initialMessages: MessageItem[] = [
   {
     id: 'msg-1',
-    title: { en: 'Card payment due 5 January', ar: 'دفعة البطاقة مستحقة 5 يناير' },
+    title: { en: 'Card payment due 5 January', ar: 'دفعة البطاقة مستحقة 5\u00a0يناير' },
     detail: { en: 'AED 3,480.50 on card •••• 4821', ar: 'AED 3,480.50 على البطاقة •••• 4821' },
     action: { en: 'Pay now', ar: 'ادفع الآن' },
     actionTarget: 'pay-card',

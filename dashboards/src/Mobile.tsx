@@ -46,7 +46,7 @@ import {
 const tabs: { id: NavDestination; label: string; labelAr: string; icon: string }[] = [
   { id: 'home', label: 'Home', labelAr: 'الرئيسية', icon: 'home' },
   { id: 'wealth', label: 'Wealth', labelAr: 'الثروة', icon: 'bar_chart' },
-  { id: 'transfer', label: 'Transfer/Pay', labelAr: 'التحويل', icon: 'swap_horiz' },
+  { id: 'transfer', label: 'Transfer', labelAr: 'التحويل', icon: 'swap_horiz' },
   { id: 'services', label: 'Services', labelAr: 'الخدمات', icon: 'room_service' },
   { id: 'offers', label: 'Offers', labelAr: 'العروض', icon: 'sell' },
 ]
