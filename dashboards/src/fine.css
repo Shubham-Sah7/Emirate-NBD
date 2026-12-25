@@ -1,0 +1,65 @@
+/* Things in flight */
+.is-awaited { visibility: hidden !important; }
+.in-flight, .in-flight * { animation: none !important; }
+.live-card.is-awaited .live-inner { animation: none; }
+
+/* Eye */
+.eye { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.eye g { transform-origin: 12px 12px; animation: blink .32s ease-in-out; }
+.eye circle { transition: scale .3s; transform-origin: 12px 12px; }
+.eye.is-closed circle { scale: .75; }
+.eye-line { stroke-dasharray: 1; stroke-dashoffset: 1.05; transition: stroke-dashoffset .35s .1s cubic-bezier(.4, 0, .2, 1); }
+.eye.is-closed .eye-line { stroke-dashoffset: 0; }
+@keyframes blink { 45% { transform: scaleY(.08); } }
+
+/* Digits turn into dots */
+.roll-mark { transition: opacity .25s; }
+.is-masked .roll-mark { opacity: 0; }
+.was-rolled .amount { animation: none !important; }
+
+/* Sync */
+.balance-sync-pill > span { display: inline-block; animation: sync-in .4s cubic-bezier(.22, 1, .36, 1); }
+.balance-sync-pill[data-busy] i { background: none !important; border: 1.5px solid currentColor; border-inline-end-color: transparent; width: 8px; height: 8px; animation: orb-turn .7s linear infinite; }
+.has-motion .balance-sync-pill:not([data-busy]) i { position: relative; animation: pop-in .4s var(--ease-pop); }
+.has-motion .balance-sync-pill:not([data-busy]) i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 1.1s .25s ease-out both; }
+@keyframes ping { from { transform: scale(1); opacity: .8; } to { transform: scale(3.6); opacity: 0; } }
+@keyframes sync-in { from { opacity: 0; transform: translateY(7px); } }
+
+/* Greeting */
+.words > span { display: inline-block; white-space: pre; }
+.words.is-playing > span { animation: word-up .6s cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes word-up { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } }
+
+/* Swipe a payment */
+.swipe { --at: 0px; --k: 0; position: relative; overflow: hidden; margin-inline: -16px; }
+.swipe-top { position: relative; padding-inline: 16px; background: var(--color-surface-default); transform: translateX(var(--at)); transition: transform .5s cubic-bezier(.22, 1.1, .36, 1); touch-action: pan-y; user-select: none; }
+.swipe[data-drag] .swipe-top, .swipe[data-drag] .swipe-under button > span { transition: none; }
+.swipe-under { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; padding-inline-end: 8px; }
+.swipe-under button { width: 72px; display: grid; place-content: center; justify-items: center; gap: 3px; font: var(--type-label-small); color: var(--color-text-link); opacity: min(1, calc(var(--k) * 1.4)); }
+.swipe-under button > span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--color-background-secondary); scale: calc(.4 + .6 * var(--k)); transition: scale .45s cubic-bezier(.34, 1.35, .64, 1); }
+.swipe-under button:first-child:not(:only-child) > span { background: var(--color-action-primary); color: var(--color-action-on-primary); }
+[data-reveal='in'] .tx-day-group:first-child li:first-child .swipe-top { animation: peek 1s 1s cubic-bezier(.4, 0, .2, 1); }
+[data-reveal='in'] .tx-day-group:first-child li:first-child .swipe-under button { animation: peek-in 1s 1s; }
+@keyframes peek { 40%, 55% { transform: translateX(-34px); } }
+[dir='rtl'] .tx-day-group:first-child li:first-child .swipe-top { animation-name: peek-rtl !important; }
+@keyframes peek-rtl { 40%, 55% { transform: translateX(34px); } }
+@keyframes peek-in { 40%, 55% { opacity: .7; } }
+
+/* Bottom menu under a sliding finger */
+.has-motion .tab-bar { touch-action: none; user-select: none; }
+.has-motion .tab-bar[data-scrub]::before { inset-inline-start: calc(6px + var(--at) * ((100% - 20px) / 5 + 2px)); transition: scale .3s var(--ease-pop); scale: 1.1 1.08; }
+.has-motion .tab-bar[data-scrub] [aria-current] { color: inherit; }
+.has-motion .tab-bar[data-scrub] [data-near] { color: var(--color-brand-primary); }
+.has-motion .tab-bar[data-scrub] [data-near] .tab-pill { translate: 0 -3px; scale: 1.12; }
+.has-motion .tab-pill { transition: translate .3s var(--ease-pop), scale .3s var(--ease-pop); }
+
+/* The bank card travels from its row into the header */
+.o-fly { flex: none; display: flex; transform-origin: 0 0; will-change: transform; }
+.o-pocket > :not(.o-fly) { opacity: var(--out, 1); }
+
+/* Rows sink back a little as they slip under the header */
+@supports (animation-timeline: view()) {
+  .phone .has-motion:not(.bold) :is(.quick-send-bar, .account-bento-grid > li) { animation: sink linear forwards; animation-timeline: view(block 126px 0px); animation-range: exit 0% exit 100%; }
+  .phone .has-motion:not(.bold) :is(.sheet .tx-day-group li, .on-page .rows > li) { animation: sink linear forwards; animation-timeline: view(block 190px 0px); animation-range: exit 0% exit 100%; }
+  @keyframes sink { to { scale: .94; opacity: .25; } }
+}

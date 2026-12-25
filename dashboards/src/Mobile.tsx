@@ -1,6 +1,11 @@
+import { useContext, useRef, useState } from 'react'
+import { Eye, SyncPill, useTabScrub, Words } from './Fine'
+import { BoldTransfer, Launch } from './BoldFlow'
 import {
   AccountList,
+  Amount,
   BalanceOverview,
+  BankCard,
   CardList,
   Icon,
   Logo,
@@ -12,20 +17,32 @@ import {
   QuickSendBar,
   SearchField,
   SectionHeader,
-  ToastBanner,
   TransactionList,
   UserAvatar,
   WealthServices,
 } from './components'
-import { useDashboard, type NavDestination } from './DashboardStateContext'
+import { DashboardContext, useDashboard, type NavDestination } from './DashboardStateContext'
 import { customer, uiText } from './data'
+import {
+  clearSurfaceTilt,
+  MotionContext,
+  motionAllowed,
+  Reveal,
+  Roll,
+  scrollToSection,
+  setSurfaceGlow,
+  setSurfaceTilt,
+  StickySummary,
+  useOpening,
+  useWalletHeader,
+} from './motion'
+import { IslandToast } from './Details'
 import {
   AccountsSubScreen,
   CardsSubScreen,
   DashboardModal,
   OffersSubScreen,
   ServicesSubScreen,
-  TransferSubScreen,
   WealthSubScreen,
 } from './SubScreens'
 
@@ -62,69 +79,161 @@ export function StatusBar() {
   )
 }
 
+const copy = {
+  en: { spy: ['Accounts', 'Cards', 'Activity', 'Offers'], payNow: 'Pay now', left: 'Credit left', show: 'Show balances', hide: 'Hide balances' },
+  ar: { spy: ['الحسابات', 'البطاقات', 'المعاملات', 'العروض'], payNow: 'ادفع الآن', left: 'الائتمان المتاح', show: 'إظهار الأرصدة', hide: 'إخفاء الأرصدة' },
+} as const
+
+/** The balance card. While scrolling it folds into the header and carries the bank card with it. */
+function WalletBalance({ onTab }: { onTab: (index: number) => void }) {
+  const { hidden, toggleHidden, totalBalance, cards, lang, setNavTab, setActiveModal, dataState } = useDashboard()
+  const motion = useContext(MotionContext)
+  const bgRef = useRef<HTMLDivElement>(null)
+  const t = copy[lang]
+  const card = cards.find((c) => c.kind === 'credit')
+  const due = card && card.amount > 0
+  return (
+    <section
+      className="balance o-balance"
+      aria-label={uiText[lang].totalAvailable}
+      onPointerMove={(e) => {
+        if (!motion || e.pointerType === 'touch' || !bgRef.current) return
+        setSurfaceGlow(bgRef.current, e.clientX, e.clientY)
+        setSurfaceTilt(bgRef.current, e.clientX, e.clientY, 8.5)
+      }}
+      onPointerLeave={() => clearSurfaceTilt(bgRef.current)}
+      onPointerCancel={() => clearSurfaceTilt(bgRef.current)}
+    >
+      <div className="o-veil" />
+      <div className="o-bg" ref={bgRef} />
+      <div className="balance-label">
+        <span className="balance-label-group">
+          {uiText[lang].totalAvailable}
+          <SyncPill busy={dataState === 'loading'} label={uiText[lang].syncedBadge} />
+        </span>
+        <button type="button" className="icon-button balance-eye" onClick={toggleHidden} aria-label={hidden ? t.show : t.hide}>
+          <Eye closed={hidden} />
+        </button>
+      </div>
+      <div className="balance-value">
+        {dataState === 'loading' ? <div className="o-ghost" /> : <Roll value={totalBalance} />}
+      </div>
+      <button type="button" className="balance-action" onClick={() => setNavTab('accounts')}>
+        {uiText[lang].viewDetails}
+        <Icon name="chevron_right" size={20} />
+      </button>
+      <button type="button" className="o-send" onClick={() => setNavTab('transfer')}>
+        <Icon name="swap_horiz" size={20} />
+        {uiText[lang].sendAction}
+      </button>
+      <nav className="o-tabs" aria-label={uiText[lang].accounts}>
+        {t.spy.map((label, i) => (
+          <button key={label} type="button" onClick={() => onTab(i)}>{label}</button>
+        ))}
+      </nav>
+      {card && dataState === 'ready' && (
+        <div className="o-pocket">
+          <span className="o-fly"><BankCard kind="credit" number={card.number} frozen={card.frozen} /></span>
+          <span className="o-pocket-copy">
+            {due ? card.label[lang] : t.left} <bdi dir="ltr">{card.number}</bdi>
+            <Amount value={due ? card.amount : (card.creditLimit ?? 0)} />
+          </span>
+          <button type="button" onClick={() => setActiveModal(due ? { type: 'pay-card' } : { type: 'manage-card', cardId: card.id })}>
+            {due ? t.payNow : uiText[lang].manage}
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function Mobile({ previewOnly = false }: { previewOnly?: boolean }) {
-  const { brand, navTab, setNavTab, setActiveModal, lang } = useDashboard()
+  const dashboard = useDashboard()
+  const { opening, busy } = useOpening(motionAllowed && !previewOnly)
+  return (
+    <DashboardContext value={busy ? { ...dashboard, dataState: 'loading' } : dashboard}>
+      <MobileScreen previewOnly={previewOnly} opening={opening} />
+    </DashboardContext>
+  )
+}
+
+function MobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening: boolean }) {
+  const { brand, navTab, setNavTab, setActiveModal, lang, hidden, dataState } = useDashboard()
+  const [payee, setPayee] = useState(0)
+  const root = useRef<HTMLDivElement>(null)
+  const motion = motionAllowed && !previewOnly
+  const home = navTab === 'home'
+  const bar = useRef<HTMLElement>(null)
+  useTabScrub(bar, motion, (i) => setNavTab(tabs[i].id))
+  useWalletHeader(root, navTab, motion, `${lang}-${brand}-${hidden}-${dataState}`)
 
   return (
-    <div className="mobile" data-brand={brand}>
+    <MotionContext value={motion}>
+    <div ref={root} className={`mobile${motion ? ' has-motion' : ''}`} data-brand={brand}>
+      {opening && <Launch />}
       <StatusBar />
       <div className="mobile-scroll">
+        {!previewOnly && !motion && <StickySummary watch=".balance-value" />}
+        {(home || !motion) && (
         <header className="mobile-header">
           <div className="mobile-top">
             <Logo height={36} />
             <NotificationBell size={24} />
             <button
               className="avatar-btn"
-              onClick={() => setActiveModal({ type: 'customize-actions' })}
-              aria-label="Profile and Quick Action preferences"
+              onClick={() => setActiveModal({ type: 'profile' })}
+              aria-label={uiText[lang].profileAriaLabel}
             >
               <UserAvatar />
             </button>
           </div>
           <h1>
-            {uiText[lang].greeting(lang === 'ar' ? customer.name.ar : customer.name.en)}
+            <Words text={uiText[lang].greeting(lang === 'ar' ? customer.name.ar : customer.name.en)} play={opening} />
           </h1>
           <SearchField
             placeholder={uiText[lang].searchMobile}
           />
         </header>
-
+        )}
+        <div className="o-start" />
+        {motion && <WalletBalance onTab={(i) => scrollToSection(root.current, i)} />}
+        <div className={motion ? (home ? 'o-home-in' : 'b-sub') : undefined} key={navTab}>
         {navTab === 'home' ? (
           <>
-            <BalanceOverview action={uiText[lang].viewDetails} />
-            <QuickActions limit={4} />
-            <QuickSendBar />
+            {!motion && <BalanceOverview action={uiText[lang].viewDetails} />}
+            <QuickActions limit={4} onPick={setPayee} />
+            <QuickSendBar onPick={setPayee} />
 
             <main className="sheet">
               <section className="attention" aria-label="Needs attention">
                 <NotificationList limit={2} />
               </section>
-              <section>
+              <Reveal spy>
                 <SectionHeader
                   title={uiText[lang].accounts}
                   action={uiText[lang].viewAll}
                   onAction={() => setNavTab('accounts')}
                 />
                 <AccountList />
-              </section>
-              <section>
+              </Reveal>
+              <Reveal spy>
                 <SectionHeader
                   title={uiText[lang].cards}
                   action={uiText[lang].viewAll}
                   onAction={() => setNavTab('cards')}
                 />
                 <CardList />
-              </section>
-              <section>
+              </Reveal>
+              <Reveal spy>
                 <SectionHeader
                   title={uiText[lang].recentTransactions}
                   action={uiText[lang].viewAll}
                   onAction={() => setNavTab('accounts')}
                 />
-                <TransactionList limit={6} />
-              </section>
+                <TransactionList limit={6} onRepeat={motion ? setPayee : undefined} />
+              </Reveal>
             </main>
-            <section className="on-page">
+            <Reveal className="on-page" spy>
               <SectionHeader
                 title={uiText[lang].offersForYou}
                 action={uiText[lang].viewAll}
@@ -132,16 +241,16 @@ export default function Mobile({ previewOnly = false }: { previewOnly?: boolean 
               />
               <OfferCard />
               <MoreOffers />
-            </section>
-            <section className="on-page">
+            </Reveal>
+            <Reveal className="on-page">
               <SectionHeader title={uiText[lang].wealthAndServices} />
               <WealthServices />
-            </section>
+            </Reveal>
           </>
         ) : navTab === 'wealth' ? (
           <WealthSubScreen />
         ) : navTab === 'transfer' ? (
-          <TransferSubScreen />
+          <BoldTransfer payee={payee} onPayee={setPayee} />
         ) : navTab === 'services' ? (
           <ServicesSubScreen />
         ) : navTab === 'offers' ? (
@@ -151,10 +260,11 @@ export default function Mobile({ previewOnly = false }: { previewOnly?: boolean 
         ) : (
           <AccountsSubScreen />
         )}
+        </div>
       </div>
 
-      <div className="mobile-dock-wrap">
-        <nav className="tab-bar" aria-label="Main">
+      <div className="mobile-dock-wrap" data-away={navTab === 'transfer' || undefined}>
+        <nav ref={bar} className="tab-bar" aria-label="Main" style={{ ['--i' as string]: Math.max(0, tabs.findIndex((tab) => tab.id === navTab)) }}>
           {tabs.map((tab) => {
             const isCurrent = navTab === tab.id || (tab.id === 'home' && (navTab === 'accounts' || navTab === 'cards'))
             return (
@@ -175,7 +285,8 @@ export default function Mobile({ previewOnly = false }: { previewOnly?: boolean 
       </div>
 
       {!previewOnly && <DashboardModal />}
-      {!previewOnly && <ToastBanner />}
+      {!previewOnly && <IslandToast />}
     </div>
+    </MotionContext>
   )
 }

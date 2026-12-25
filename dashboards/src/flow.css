@@ -1,0 +1,142 @@
+/* The loading mark */
+.orb { position: relative; display: block; flex: none; overflow: hidden; border-radius: 50%; background: var(--b-raised); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); animation: orb-breathe 1.6s ease-in-out infinite; }
+.orb i { position: absolute; inset: -30%; border-radius: 42%; background: radial-gradient(circle at 30% 30%, rgb(255 255 255 / .95), transparent 46%); filter: blur(1px); animation: orb-turn 1.9s linear infinite; }
+.orb i:nth-child(2) { background: radial-gradient(circle at 72% 60%, var(--b-pale), transparent 48%); animation-duration: 2.7s; animation-direction: reverse; }
+.orb i:nth-child(3) { background: radial-gradient(circle at 45% 78%, rgb(255 255 255 / .6), transparent 38%); animation-duration: 3.4s; }
+@keyframes orb-turn { to { transform: rotate(1turn); } }
+@keyframes orb-breathe { 50% { transform: scale(1.08); } }
+
+/* Opening the app: the brand colour fills the screen, then folds up into the header */
+.b-launch { position: absolute; inset: 0; z-index: 40; display: grid; place-content: center; justify-items: center; background: var(--b-grad); animation: launch-fold .75s .95s cubic-bezier(.7, 0, .15, 1) forwards, launch-out .25s 1.6s forwards; }
+.b-launch > * { animation: launch-in .6s cubic-bezier(.22, 1, .36, 1) backwards; }
+.bold[data-brand='enbd'] .b-launch .logo { filter: brightness(0) invert(1); }
+.view-full .b-launch { display: none; }
+@keyframes launch-fold { from { clip-path: inset(0 0 0 0 round 0); } to { clip-path: inset(0 0 calc(100% - var(--fold, 450px)) 0 round 0 0 28px 28px); } }
+@keyframes launch-out { to { opacity: 0; visibility: hidden; } }
+@keyframes launch-in { from { opacity: 0; transform: scale(.86) translateY(10px); } }
+@keyframes launch-lift { to { opacity: 0; transform: translateY(-40px); } }
+
+/* Loading placeholders in the shape of what is coming */
+.bold .skeleton-row, .b-ghost { position: relative; overflow: hidden; background: var(--b-tint); animation: none; }
+.b-ghost { border-radius: var(--b-r); background: #fff; }
+.bold .skeleton-row::after, .b-ghost::after, .b-balance-skeleton::after, .b-stats.is-loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--b-pale) 45%, transparent) 50%, transparent 70%); animation: ghost 1.2s ease-in-out infinite; }
+.b-balance-skeleton, .b-stats.is-loading { position: relative; overflow: hidden; }
+.b-balance-skeleton::after, .b-stats.is-loading::after { background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .2) 50%, transparent 70%); }
+@keyframes ghost { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+[dir='rtl'] :is(.skeleton-row, .b-ghost, .b-balance-skeleton, .b-stats)::after { animation-direction: reverse; }
+.has-motion :is(.b-due, .b-accounts > button, .b-card, .b-activity, .b-flow-body) { animation: settle .55s var(--ease) backwards; }
+.has-motion .b-accounts > button + button { animation-delay: 70ms; }
+.has-motion .b-stats:not(.is-loading) > div { animation: settle .5s var(--ease) backwards; }
+.has-motion .b-stats > div:nth-child(2) { animation-delay: 80ms; }
+.has-motion .b-stats > div:nth-child(3) { animation-delay: 160ms; }
+@keyframes settle { from { opacity: 0; translate: 0 14px; } }
+
+.has-motion .mobile-scroll { position: relative; z-index: 1; background: var(--b-page); overscroll-behavior: none; }
+.has-motion .b-card.is-credit { box-shadow: 0 -8px 24px -12px color-mix(in srgb, var(--b-ink) 45%, transparent); }
+
+/* The bank card keeps a place under the header after the full card has gone by */
+.b-pocket { position: absolute; z-index: -1; inset-inline: 16px; top: 88px; height: 84px; padding: 28px 8px 0 18px; display: flex; align-items: center; gap: 12px; border-radius: 0 0 var(--b-r) var(--b-r); background: linear-gradient(100deg, oklch(from var(--b-raised) calc(l + .07) c h), var(--b-raised)); box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--b-ink) 60%, transparent); color: #fff; opacity: 0; visibility: hidden; }
+[dir='rtl'] .b-pocket { padding: 28px 18px 0 8px; }
+.b-pocket[data-pinned] { pointer-events: auto; }
+.b-pocket-copy { flex: 1; min-width: 0; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.b-pocket-copy .amount { display: block; width: fit-content; font-size: 19px; line-height: 24px; font-weight: 800; }
+.b-pocket button { min-height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; color: var(--b-ink); font-size: 14px; font-weight: 800; }
+
+/* The offer drifts as it passes */
+@supports (animation-timeline: view()) {
+  .has-motion .b-offer img { animation: drift linear both; animation-timeline: view(); }
+  @keyframes drift { from { object-position: 50% 15%; } to { object-position: 50% 85%; } }
+}
+
+/* Buttons that wait for an answer */
+.button.is-busy { pointer-events: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.button.is-busy i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: busy .9s ease-in-out infinite; }
+.button.is-busy i:nth-child(2) { animation-delay: .12s; }
+.button.is-busy i:nth-child(3) { animation-delay: .24s; }
+@keyframes busy { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-7px); opacity: 1; } }
+
+/* Send money */
+.b-dock[data-away] { transform: translateY(130px); visibility: hidden; transition: transform .45s var(--ease), visibility 0s .3s !important; }
+.mobile.bold .b-sub:has(.flow) { padding: 0; }
+.flow { padding: 8px 16px 28px; display: flex; flex-direction: column; }
+.flow > * { animation: settle .5s var(--ease) backwards; }
+.flow > :nth-child(2) { animation-delay: 50ms; }
+.flow > :nth-child(3) { animation-delay: 100ms; }
+.flow > :nth-child(n + 4) { animation-delay: 150ms; }
+.flow-head { display: flex; align-items: center; gap: 4px; min-height: 48px; }
+.flow-head button { width: 44px; height: 44px; margin-inline-start: -10px; display: grid; place-items: center; }
+.flow-head .icon { transform: scaleX(-1); }
+[dir='rtl'] .flow-head .icon { transform: none; }
+.flow-head h1 { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -.02em; }
+[dir='rtl'] .flow-head h1 { letter-spacing: 0; }
+.flow-payees { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+.flow-payees button { display: grid; justify-items: center; gap: 6px; flex: 0 1 76px; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 700; }
+.flow-payees span { width: 60px; height: 60px; overflow: hidden; display: grid; place-items: center; border-radius: 50%; background: #fff; font-size: 22px; font-weight: 800; transition: background .3s, color .3s, box-shadow .4s var(--ease-pop), scale .4s var(--ease-pop); scale: .9; }
+.flow-payees span img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.flow-payees [aria-pressed='true'] span { scale: 1; background: #fff; box-shadow: 0 0 0 3px var(--b-page), 0 0 0 5px var(--b-ink); }
+.flow-from { position: relative; display: flex; margin-top: 16px; padding: 4px; border-radius: 26px; background: var(--b-tint); }
+.flow-from::before { content: ''; position: absolute; inset-block: 4px; inset-inline-start: calc(4px + var(--i) * (50% - 4px)); width: calc(50% - 4px); border-radius: 22px; background: #fff; transition: inset-inline-start .45s var(--ease); }
+.flow-from button { position: relative; flex: 1; min-height: 48px; text-align: center; font-size: 13px; line-height: 18px; }
+.flow-from b, .flow-from bdi { display: block; }
+.flow-from b { font-weight: 800; }
+.flow-amount { margin-top: 14px; text-align: center; }
+.flow-amount output { display: block; font-size: 64px; line-height: 72px; font-weight: 800; letter-spacing: -.045em; white-space: nowrap; }
+.flow-amount output > span { display: inline-block; animation: digit .32s var(--ease-pop); }
+.flow-amount output[data-empty] { color: var(--b-mid); }
+.flow-amount small { font-size: 18px; letter-spacing: 0; margin-inline-end: 8px; }
+.flow-amount p { min-height: 20px; font-size: 14px; line-height: 20px; }
+.flow-amount[data-over] { animation: shake .4s; }
+@keyframes digit { from { opacity: 0; transform: translateY(26px) scale(.6); } }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.flow-chips { display: flex; justify-content: center; gap: 8px; }
+.flow-chips button { min-height: 44px; padding: 0 20px; border-radius: 22px; background: var(--b-tint); font-size: 15px; font-weight: 800; }
+.flow-keys { display: grid; grid-template-columns: repeat(3, 1fr); margin: 8px 0 10px; }
+.flow-keys button { height: 52px; display: grid; place-items: center; border-radius: 26px; font-size: 26px; font-weight: 700; transition: background .4s, transform .15s; }
+.flow-keys button:active { background: var(--b-tint); transition-duration: 0s, .15s; }
+.flow-keys svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.slide { --p: 0; --d: 1; position: relative; height: 64px; border-radius: 32px; overflow: hidden; background: var(--b-ink); color: #fff; container-type: inline-size; transition: opacity .3s; touch-action: none; }
+[dir='rtl'] .slide { --d: -1; }
+.slide[data-off] { opacity: .45; }
+.slide-fill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p)); background: var(--b-raised); transition: transform .45s var(--ease); }
+[dir='rtl'] .slide-fill { transform-origin: 100% 50%; }
+.slide-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; font-weight: 800; opacity: calc(1 - 1.6 * var(--p)); }
+.slide:not([data-off]) .slide-label { background: linear-gradient(100deg, rgb(255 255 255 / .65) 40%, #fff 50%, rgb(255 255 255 / .65) 60%) 0 0 / 250% 100%; background-clip: text; -webkit-background-clip: text; color: transparent; animation: glint 2.4s linear infinite; }
+[dir='rtl'] .slide-label { animation-direction: reverse !important; }
+@keyframes glint { from { background-position: 120% 0; } to { background-position: -40% 0; } }
+.theme .flow .slide button { position: absolute; top: 4px; inset-inline-start: 4px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--b-ink); transform: translateX(calc(var(--p) * var(--d) * (100cqw - 64px))); transition: transform .45s var(--ease); cursor: grab; touch-action: none; }
+.theme .flow .slide[data-drag] :is(button, .slide-fill) { transition: none !important; }
+
+/* Sending and sent */
+.flow-result { align-items: center; padding-top: 40px; text-align: center; }
+.flight { position: relative; width: 300px; height: 112px; display: flex; align-items: center; justify-content: space-between; }
+.flight-face { position: relative; z-index: 1; width: 72px; height: 72px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--b-ink); color: #fff; font-size: 28px; font-weight: 800; transition: transform .6s var(--ease), opacity .4s; }
+.flight-face img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.flight-path { position: absolute; inset-inline: 76px; top: 50%; height: 0; border-top: 3px dotted var(--b-pale); transition: opacity .2s; }
+.flight-path i { position: absolute; top: -7px; inset-inline-start: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--b-ink); animation: fly 1.2s cubic-bezier(.6, 0, .4, 1) infinite backwards; }
+.flight-path i:nth-child(2) { animation-delay: .14s; scale: .8; }
+.flight-path i:nth-child(3) { animation-delay: .28s; scale: .6; }
+.flight-path i:nth-child(4) { animation-delay: .42s; scale: .4; }
+@keyframes fly { from { inset-inline-start: 0; opacity: 0; } 20%, 80% { opacity: 1; } to { inset-inline-start: calc(100% - 11px); opacity: 0; } }
+.flight-core { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; }
+.flight-core svg { width: 104px; height: 104px; padding: 20px; border-radius: 50%; background: var(--b-ink); fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; animation: pop-in .55s var(--ease-pop), ring-out .9s .15s ease-out; }
+.flight-core path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .35s .3s ease-out forwards; }
+@keyframes ring-out { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--b-ink) 45%, transparent); } to { box-shadow: 0 0 0 46px transparent; } }
+[data-phase='sent'] .flight-face { opacity: 0; transform: translateX(calc(var(--to) * 114px)) scale(.5); }
+.flight-face:first-child { --to: 1; }
+.flight-face { --to: -1; }
+[dir='rtl'] .flight-face { --to: 1; }
+[dir='rtl'] .flight-face:first-child { --to: -1; }
+[data-phase='sent'] .flight-path { opacity: 0; }
+.flow-status { margin-top: 24px; font-size: 20px; line-height: 28px; font-weight: 800; }
+.flow-total .amount { font-size: 48px; line-height: 60px; font-weight: 800; letter-spacing: -.04em; }
+.flow-total .amount small { font-size: 18px; letter-spacing: 0; }
+.flow-total .amount .amount-dec { font-size: 24px; }
+.flow-receipt { width: 100%; margin-top: 24px; padding: 6px 20px; border-radius: var(--b-r); background: #fff; }
+.flow-receipt > div { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 15px; }
+.flow-receipt > div + div { border-top: 1px solid var(--b-tint); }
+.flow-receipt dt { font-weight: 500; }
+.flow-receipt dd { font-weight: 800; }
+.flow-end { width: 100%; margin-top: 16px; display: flex; gap: 10px; }
+.flow-end button { flex: 1; min-height: 60px; border-radius: 30px; background: var(--b-tint); font-size: 16px; font-weight: 800; text-align: center; }
+.flow-end .is-main { background: var(--b-ink); color: #fff; }

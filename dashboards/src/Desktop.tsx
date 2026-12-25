@@ -1,3 +1,6 @@
+import { useRef } from 'react'
+import { Launch } from './BoldFlow'
+import { BalanceBar, DeskTransfer, GlideNav, useDeskMotion, usePayee } from './DeskMotion'
 import {
   AccountList,
   Amount,
@@ -14,20 +17,20 @@ import {
   QuickSendBar,
   SearchField,
   SectionHeader,
-  ToastBanner,
   TransactionTable,
   UserAvatar,
   WealthServices,
 } from './components'
-import { useDashboard, type NavDestination } from './DashboardStateContext'
+import { IslandToast } from './Details'
+import { DashboardContext, useDashboard, type NavDestination } from './DashboardStateContext'
 import { customer, uiText } from './data'
+import { MotionContext, motionAllowed, StickySummary, useOpening } from './motion'
 import {
   AccountsSubScreen,
   CardsSubScreen,
   DashboardModal,
   OffersSubScreen,
   ServicesSubScreen,
-  TransferSubScreen,
   WealthSubScreen,
 } from './SubScreens'
 
@@ -41,15 +44,44 @@ const destinations: { id: NavDestination; label: string; labelAr: string }[] = [
   { id: 'offers', label: 'Offers', labelAr: 'العروض' },
 ]
 
+const BLOCKS = '.desktop-grid > main > *, .desktop-grid > aside > *'
+const sections = {
+  en: ['Accounts', 'Cards', 'Transactions'],
+  ar: ['الحسابات', 'البطاقات', 'المعاملات'],
+}
+
 export default function Desktop({ previewOnly = false }: { previewOnly?: boolean }) {
-  const { brand, navTab, setNavTab, cards, setActiveModal, showToast, lang } = useDashboard()
+  const dashboard = useDashboard()
+  const { opening, busy } = useOpening(motionAllowed && !previewOnly)
+  return (
+    <DashboardContext value={busy ? { ...dashboard, dataState: 'loading' } : dashboard}>
+      <DesktopScreen previewOnly={previewOnly} opening={opening} />
+    </DashboardContext>
+  )
+}
+
+function DesktopScreen({ previewOnly, opening }: { previewOnly: boolean; opening: boolean }) {
+  const root = useRef<HTMLDivElement>(null)
+  const [payee, setPayee] = usePayee()
+  const { brand, navTab, setNavTab, cards, setActiveModal, showToast, lang, dataState } = useDashboard()
 
   const creditCard = cards.find((c) => c.kind === 'credit')
   const availableCredit =
     creditCard && creditCard.creditLimit ? Math.max(0, creditCard.creditLimit - creditCard.amount) : 0
 
+  const motion = motionAllowed && !previewOnly
+  useDeskMotion(root, motion, BLOCKS, `${navTab}-${dataState}`)
   return (
-    <div className="desktop" data-brand={brand}>
+    <MotionContext value={motion}>
+    <div ref={root} className={`desktop${motion ? ' is-alive' : ''}`} data-brand={brand}>
+      {opening && <Launch />}
+      {!previewOnly && !motion && <StickySummary watch=".balance-value" />}
+      {motion && (
+        <BalanceBar
+          from=".balance-value .amount"
+          sections={sections[lang].map((label, i) => ({ label, target: ['.d-accounts', '.d-cards', '.d-activity'][i] }))}
+        />
+      )}
       <header className="desktop-header">
         <div className="desktop-top">
           <Logo height={42} />
@@ -65,7 +97,11 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
             >
               <Icon name="settings" />
             </button>
-            <button className="profile" onClick={() => setNavTab('accounts')}>
+            <button
+              className="profile"
+              onClick={() => setActiveModal({ type: 'profile' })}
+              aria-label={uiText[lang].profileAriaLabel}
+            >
               <UserAvatar />
               {lang === 'ar' ? customer.name.ar : customer.name.en}
             </button>
@@ -75,7 +111,7 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
             </button>
           </div>
         </div>
-        <nav className="desktop-nav" aria-label="Main">
+        <GlideNav className="desktop-nav" watch={`${navTab}-${lang}-${brand}`}>
           {destinations.map((dest) => (
             <button
               key={dest.id}
@@ -86,7 +122,7 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
               {lang === 'ar' ? dest.labelAr : dest.label}
             </button>
           ))}
-        </nav>
+        </GlideNav>
       </header>
 
       <div className="desktop-body">
@@ -117,19 +153,19 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
                   </dl>
                 </BalanceOverview>
 
-                <QuickActions limit={5} />
+                <QuickActions limit={5} onPick={setPayee} />
 
-                <section className="panel">
+                <section className="panel d-accounts">
                   <SectionHeader title={uiText[lang].accounts} action={uiText[lang].viewAll} onAction={() => setNavTab('accounts')} />
                   <AccountList />
                 </section>
 
-                <section className="panel">
+                <section className="panel d-cards">
                   <SectionHeader title={uiText[lang].cards} action={uiText[lang].viewAll} onAction={() => setNavTab('cards')} />
                   <CardList />
                 </section>
 
-                <section className="panel">
+                <section className="panel d-activity">
                   <SectionHeader
                     title={uiText[lang].recentTransactions}
                     action={uiText[lang].viewAll}
@@ -148,7 +184,7 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
                   <NotificationList limit={3} />
                 </section>
                 <CashFlowCard />
-                <QuickSendBar />
+                <QuickSendBar onPick={setPayee} />
                 <section className="panel panel-links">
                   <SectionHeader title={uiText[lang].wealthAndServices} />
                   <WealthServices />
@@ -162,9 +198,9 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
             </div>
           </>
         ) : (
-          <div className="desktop-subscreen-wrap">
+          <div className="desktop-subscreen-wrap" key={navTab}>
             {navTab === 'wealth' && <WealthSubScreen />}
-            {navTab === 'transfer' && <TransferSubScreen />}
+            {navTab === 'transfer' && <DeskTransfer payee={payee} onPayee={setPayee} />}
             {navTab === 'services' && <ServicesSubScreen />}
             {navTab === 'offers' && <OffersSubScreen />}
             {navTab === 'cards' && <CardsSubScreen />}
@@ -174,7 +210,8 @@ export default function Desktop({ previewOnly = false }: { previewOnly?: boolean
       </div>
 
       {!previewOnly && <DashboardModal />}
-      {!previewOnly && <ToastBanner desktop />}
+      {!previewOnly && <IslandToast />}
     </div>
+    </MotionContext>
   )
 }

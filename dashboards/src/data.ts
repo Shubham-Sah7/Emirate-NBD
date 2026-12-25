@@ -5,6 +5,20 @@ export type Lang = 'en' | 'ar'
 
 export const customer = {
   name: { en: 'Shubham', ar: 'شوبهام' },
+  fullName: { en: 'Shubham Sah', ar: 'شوبهام ساه' },
+  cif: '894120',
+  emiratesIdMasked: '784-1996-•••••••-1',
+  emiratesIdExpiry: { en: 'Expires in 30 days · 24 Jan 2027', ar: 'تنتهي خلال 30 يوماً · 24 يناير 2027' },
+  primaryAccount: '•••• 2048',
+  dailyLimit: { en: 'AED 250,000', ar: '250,000 د.إ' },
+  tier: {
+    enbd: { en: 'Priority Banking', ar: 'الخدمات المصرفية المميزة' },
+    ei: { en: 'Advantage Banking', ar: 'الخدمات المصرفية المتميزة' },
+  },
+  branch: {
+    enbd: { en: 'DIFC Gate Village, Dubai', ar: 'مركز دبي المالي العالمي، دبي' },
+    ei: { en: 'Al Rigga Flagship, Dubai', ar: 'فرع الرقة الرئيسي، دبي' },
+  },
 }
 
 export const uiText = {
@@ -62,6 +76,23 @@ export const uiText = {
     outflowLabel: 'Outflow',
     syncedBadge: 'All accounts synced',
     amountHidden: 'Amount hidden',
+    profileTitle: 'Customer Profile',
+    profileAriaLabel: 'Profile and account settings',
+    kycVerified: 'UAE Pass Verified',
+    emiratesIdLabel: 'Emirates ID',
+    renewUaePass: 'Renew via UAE Pass',
+    uaePassToast: 'UAE Pass identity verification requested',
+    primaryAccountLabel: 'Primary account',
+    dailyLimitLabel: 'Daily transfer limit',
+    branchLabel: 'Relationship branch',
+    maskBalancesLabel: 'Mask balances on home',
+    biometricSignInLabel: 'Biometric approval (Face ID)',
+    biometricEnabledToast: 'Face ID approval enabled',
+    biometricDisabledToast: 'Face ID approval disabled',
+    customizeShortcutsLabel: 'Customise quick actions',
+    accountsAndStatementsLabel: 'Accounts & statements',
+    securityAndServicesLabel: 'Security & services',
+    close: 'Close',
     statusMap: { Completed: 'Completed', Pending: 'Pending', Declined: 'Declined' },
   },
   ar: {
@@ -118,6 +149,23 @@ export const uiText = {
     outflowLabel: 'الصادر',
     syncedBadge: 'الحسابات محدثة',
     amountHidden: 'المبلغ مخفي',
+    profileTitle: 'الملف الشخصي',
+    profileAriaLabel: 'الملف الشخصي وإعدادات الحساب',
+    kycVerified: 'موثق عبر الهوية الرقمية',
+    emiratesIdLabel: 'الهوية الإماراتية',
+    renewUaePass: 'تحديث بالهوية الرقمية',
+    uaePassToast: 'تم إرسال طلب تحديث الهوية عبر UAE Pass',
+    primaryAccountLabel: 'الحساب الرئيسي',
+    dailyLimitLabel: 'حد التحويل اليومي',
+    branchLabel: 'الفرع الرئيسي',
+    maskBalancesLabel: 'إخفاء الأرصدة في الرئيسية',
+    biometricSignInLabel: 'المصادقة البيومترية (Face ID)',
+    biometricEnabledToast: 'تم تفعيل المصادقة بالوجه',
+    biometricDisabledToast: 'تم إيقاف المصادقة بالوجه',
+    customizeShortcutsLabel: 'تخصيص الإجراءات السريعة',
+    accountsAndStatementsLabel: 'الحسابات وكشوف الحساب',
+    securityAndServicesLabel: 'الأمان والخدمات',
+    close: 'إغلاق',
     statusMap: { Completed: 'مكتملة', Pending: 'قيد الانتظار', Declined: 'مرفوضة' },
   },
 } as const
@@ -423,15 +471,19 @@ export const cashFlowMonths: {
 export interface BeneficiaryItem {
   id: string
   name: string
+  short: Record<Lang, string>
   bank: string
   iban: string
   type: 'Local' | 'Utility' | 'International'
+  avatar: string
 }
 
 export const beneficiaries: BeneficiaryItem[] = [
-  { id: 'ben-1', name: 'Sara Ahmed', bank: 'Emirates NBD', iban: 'AE81 0260 •••• 4102', type: 'Local' },
-  { id: 'ben-2', name: 'DEWA Utility', bank: 'Dubai Electricity & Water', iban: 'Account #209184712', type: 'Utility' },
-  { id: 'ben-3', name: 'Omar Al Mansoor', bank: 'Abu Dhabi Commercial Bank', iban: 'AE33 0030 •••• 8819', type: 'Local' },
+  { id: 'ben-1', name: 'Sara Ahmed', short: { en: 'Sara', ar: 'سارة' }, bank: 'Emirates NBD', iban: 'AE81 0260 •••• 4102', type: 'Local', avatar: '/payees/sara.jpg' },
+  { id: 'ben-2', name: 'DEWA Utility', short: { en: 'DEWA', ar: 'ديوا' }, bank: 'Dubai Electricity & Water', iban: 'Account #209184712', type: 'Utility', avatar: '/payees/dewa.png' },
+  { id: 'ben-3', name: 'Omar Al Mansoor', short: { en: 'Omar', ar: 'عمر' }, bank: 'Abu Dhabi Commercial Bank', iban: 'AE33 0030 •••• 8819', type: 'Local', avatar: '/payees/omar.jpg' },
+  { id: 'ben-4', name: 'Rahul Mehta', short: { en: 'Rahul', ar: 'راهول' }, bank: 'Mashreq', iban: 'AE07 0330 •••• 5526', type: 'Local', avatar: '/payees/rahul.jpg' },
+  { id: 'ben-5', name: 'Arjun Nair', short: { en: 'Arjun', ar: 'أرجون' }, bank: 'Emirates Islamic', iban: 'AE46 0340 •••• 7093', type: 'Local', avatar: '/payees/arjun.jpg' },
 ]
 
 export interface ApprovalItem {

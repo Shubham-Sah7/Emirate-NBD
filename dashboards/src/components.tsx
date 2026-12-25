@@ -1,4 +1,7 @@
 import { useState, type ReactNode } from 'react'
+import { Tick } from './Details'
+import { SwipeRow, type SwipeAction } from './Fine'
+import { Roll } from './motion'
 import { useDashboard, type NavDestination } from './DashboardStateContext'
 import {
   ALL_QUICK_ACTIONS,
@@ -56,10 +59,10 @@ export function NotificationBell({ size = 24 }: { size?: number }) {
   )
 }
 
-export function UserAvatar() {
+export function UserAvatar({ className = '' }: { className?: string }) {
   return (
-    <span className="avatar" aria-hidden="true">
-      <img src="/avatar.jpg" alt="" />
+    <span className={className ? `avatar ${className}` : 'avatar'} aria-hidden="true">
+      <img src="/avatar.jpg?v=2" alt="" />
     </span>
   )
 }
@@ -83,12 +86,14 @@ export function ToastBanner({ desktop = false }: { desktop?: boolean }) {
   if (!toast) return null
   return (
     <div
+      key={toast}
       role="status"
       aria-live="polite"
       aria-atomic="true"
       className={desktop ? 'toast-banner toast-banner--desktop' : 'toast-banner'}
     >
-      {toast}
+      <Tick />
+      <span>{toast}</span>
     </div>
   )
 }
@@ -402,31 +407,29 @@ export function TransactionStatus({ status }: { status: Status }) {
   )
 }
 
-export function QuickSendBar() {
+export function QuickSendBar({ onPick }: { onPick?: (payee: number) => void }) {
   const { lang, setNavTab } = useDashboard()
   return (
     <div className="quick-send-bar" aria-label={uiText[lang].sendAgain}>
       <span className="quick-send-title">{uiText[lang].sendAgain}</span>
       <div className="quick-send-list">
-        {beneficiaries.map((ben) => {
-          const initials = ben.name
-            .split(' ')
-            .slice(0, 2)
-            .map((p) => p[0])
-            .join('')
-          return (
-            <button
-              key={ben.id}
-              type="button"
-              className="quick-send-chip"
-              onClick={() => setNavTab('transfer')}
-              title={`${ben.name} · ${ben.bank}`}
-            >
-              <span className="quick-send-av">{initials}</span>
-              <span>{ben.name.split(' ')[0]}</span>
-            </button>
-          )
-        })}
+        {beneficiaries.map((ben, i) => (
+          <button
+            key={ben.id}
+            type="button"
+            className="quick-send-chip"
+            onClick={() => {
+              onPick?.(i)
+              setNavTab('transfer')
+            }}
+            title={`${ben.name} · ${ben.bank}`}
+          >
+            <span className="quick-send-av">
+              <img src={ben.avatar} alt="" />
+            </span>
+            <span>{ben.short[lang]}</span>
+          </button>
+        ))}
         <button type="button" className="quick-send-chip is-add" onClick={() => setNavTab('transfer')}>
           <span className="quick-send-av">
             <Icon name="person_add" size={16} />
@@ -440,38 +443,49 @@ export function QuickSendBar() {
 
 export function CashFlowCard() {
   const { lang, hidden } = useDashboard()
+  const [selected, setSelected] = useState(cashFlowMonths.length - 1)
   const maxVal = Math.max(...cashFlowMonths.map((m) => m.inVal))
+  const current = cashFlowMonths[selected] ?? cashFlowMonths[cashFlowMonths.length - 1]
   return (
     <section className="panel cashflow-card" aria-label={uiText[lang].cashFlow}>
       <div className="cashflow-head">
-        <div>
+        <div className="cashflow-title-row">
           <h2>{uiText[lang].cashFlow}</h2>
-          <div className="cashflow-kpis">
-            <span className="cf-kpi is-in">
-              <i />
-              {uiText[lang].inflowLabel}:{' '}
-              <b>{hidden ? 'AED ••••' : <Amount value={18500} signed />}</b>
-            </span>
-            <span className="cf-kpi is-out">
-              <i />
-              {uiText[lang].outflowLabel}:{' '}
-              <b>{hidden ? 'AED ••••' : <Amount value={-2367.25} signed />}</b>
-            </span>
-          </div>
+          <span className="cf-month-tag">{current.month[lang]}</span>
+        </div>
+        <div className="cashflow-kpis">
+          <span className="cf-kpi is-in">
+            <i />
+            {uiText[lang].inflowLabel}:{' '}
+            <b key={`in-${selected}`}>{hidden ? 'AED ••••' : <Amount value={current.inVal} signed />}</b>
+          </span>
+          <span className="cf-kpi is-out">
+            <i />
+            {uiText[lang].outflowLabel}:{' '}
+            <b key={`out-${selected}`}>{hidden ? 'AED ••••' : <Amount value={-current.outVal} signed />}</b>
+          </span>
         </div>
       </div>
-      <div className="cashflow-bars" role="img" aria-label={uiText[lang].cashFlow}>
-        {cashFlowMonths.map((item) => {
+      <div className="cashflow-bars" role="group" aria-label={uiText[lang].cashFlow}>
+        {cashFlowMonths.map((item, idx) => {
           const inPct = Math.round((item.inVal / maxVal) * 100)
           const outPct = Math.round((item.outVal / maxVal) * 100)
+          const active = idx === selected
           return (
-            <div key={item.month.en} className={`cf-col ${item.active ? 'is-active' : ''}`}>
-              <div className="cf-bar-pair">
+            <button
+              key={item.month.en}
+              type="button"
+              aria-pressed={active}
+              className={`cf-col ${active ? 'is-active' : ''}`}
+              onClick={() => setSelected(idx)}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setSelected(idx)}
+            >
+              <span className="cf-bar-pair">
                 <span className="cf-bar is-in" style={{ height: `${inPct}%` }} />
                 <span className="cf-bar is-out" style={{ height: `${Math.max(12, outPct)}%` }} />
-              </div>
+              </span>
               <small>{item.month[lang]}</small>
-            </div>
+            </button>
           )
         })}
       </div>
@@ -514,7 +528,7 @@ export function BalanceOverview({ children, action }: { children?: ReactNode; ac
           </button>
         </div>
         <div className="balance-value">
-          <Amount value={totalBalance} />
+          <Roll value={totalBalance} />
         </div>
         <button className="balance-action" onClick={() => setNavTab('accounts')}>
           {actionLabel}
@@ -529,8 +543,10 @@ export function BalanceOverview({ children, action }: { children?: ReactNode; ac
 export function QuickActions({
   limit,
   items,
+  onPick,
 }: {
   limit?: number
+  onPick?: (payee: number) => void
   items?: { label: string; icon: string }[]
 }) {
   const { quickActionIds, cards, setNavTab, setActiveModal, lang } = useDashboard()
@@ -570,7 +586,10 @@ export function QuickActions({
 
   const handleAction = (target: (typeof ALL_QUICK_ACTIONS)[number]['target']) => {
     if (target === 'pay-card') setActiveModal({ type: 'pay-card' })
-    else if (target === 'transfer' || target === 'bills' || target === 'beneficiaries') setNavTab('transfer')
+    else if (target === 'transfer' || target === 'bills' || target === 'beneficiaries') {
+      if (target === 'bills') onPick?.(1)
+      setNavTab('transfer')
+    }
     else if (target === 'cards') setNavTab('cards')
     else if (target === 'services') setNavTab('services')
     else if (target === 'wealth') setNavTab('wealth')
@@ -642,6 +661,7 @@ export function AccountList() {
               </div>
               <svg className="acct-spark" width="64" height="24" viewBox="0 0 64 24" fill="none" aria-hidden="true">
                 <path
+                  pathLength="1"
                   d={idx === 0 ? 'M2 19 C14 18, 22 10, 32 13 C42 16, 50 5, 62 3' : 'M2 15 C14 12, 22 18, 34 11 C46 5, 54 9, 62 6'}
                   stroke="currentColor"
                   strokeWidth="2"
@@ -656,7 +676,7 @@ export function AccountList() {
   )
 }
 
-function BankCard({ kind, number, frozen }: { kind: 'credit' | 'debit'; number: string; frozen?: boolean }) {
+export function BankCard({ kind, number, frozen }: { kind: 'credit' | 'debit'; number: string; frozen?: boolean }) {
   const { brand } = useDashboard()
   return (
     <span className={`bank-card is-${kind} is-${brand} ${frozen ? 'is-frozen' : ''}`} aria-hidden="true">
@@ -716,8 +736,28 @@ export function CardList() {
   )
 }
 
-export function TransactionList({ limit = 6 }: { limit?: number }) {
-  const { transactions, brand, lang, setActiveModal, dataState } = useDashboard()
+export function TransactionList({ limit = 6, onRepeat }: { limit?: number; onRepeat?: (payee: number) => void }) {
+  const { transactions, brand, lang, setActiveModal, dataState, showToast, setNavTab } = useDashboard()
+  const actionsFor = (party: string): SwipeAction[] => {
+    const payee = beneficiaries.findIndex((b) => b.name === party || b.name.startsWith(`${party} `))
+    const receipt = {
+      label: lang === 'ar' ? 'الإيصال' : 'Receipt',
+      icon: <Icon name="receipt_long" size={20} />,
+      run: () => showToast(lang === 'ar' ? 'تم تنزيل الإيصال' : 'Receipt downloaded'),
+    }
+    if (payee < 0) return [receipt]
+    return [
+      {
+        label: lang === 'ar' ? 'تكرار' : 'Repeat',
+        icon: <Icon name="swap_horiz" size={20} />,
+        run: () => {
+          onRepeat?.(payee)
+          setNavTab('transfer')
+        },
+      },
+      receipt,
+    ]
+  }
   if (dataState === 'loading') return <SkeletonRows rows={3} />
   if (dataState === 'empty') return <EmptyStateNotice message={uiText[lang].emptyTransactions} />
 
@@ -733,8 +773,7 @@ export function TransactionList({ limit = 6 }: { limit?: number }) {
         <ul className="rows">
           {list.map((item) => {
             const declined = item.status === 'Declined'
-            return (
-              <li key={item.id}>
+            const row = (
                 <button
                   className="row"
                   onClick={() => setActiveModal({ type: 'transaction', tx: item })}
@@ -763,8 +802,8 @@ export function TransactionList({ limit = 6 }: { limit?: number }) {
                     </span>
                   </span>
                 </button>
-              </li>
             )
+            return <li key={item.id}>{onRepeat ? <SwipeRow actions={actionsFor(item.party)}>{row}</SwipeRow> : row}</li>
           })}
         </ul>
       </div>
@@ -840,7 +879,9 @@ export function TransactionTable() {
 /* Dashboard components */
 
 export function NotificationList({ limit = 3 }: { limit?: number }) {
-  const { messages, lang, setNavTab, setActiveModal } = useDashboard()
+  const { messages, cards, lang, setNavTab, setActiveModal } = useDashboard()
+  const paid = cards.every((c) => c.kind !== 'credit' || c.amount <= 0)
+  const [paidBefore] = useState(paid)
   const handleNoticeAction = (target: 'pay-card' | 'services' | 'accounts') => {
     if (target === 'pay-card') setActiveModal({ type: 'pay-card' })
     else if (target === 'services') setNavTab('services')
@@ -849,7 +890,12 @@ export function NotificationList({ limit = 3 }: { limit?: number }) {
 
   return (
     <ul className="rows">
-      {messages.slice(0, limit).map((item) => (
+      {messages.filter((m) => !(paidBefore && m.actionTarget === 'pay-card')).slice(0, limit).map((item) => paid && item.actionTarget === 'pay-card' ? (
+        <li key={item.id} className="row notice is-paid">
+          <Tick />
+          <span className="row-text"><b>{lang === 'ar' ? 'تم سداد البطاقة' : 'Card paid'}</b></span>
+        </li>
+      ) : (
         <li key={item.id} className={item.urgent ? 'row notice is-urgent' : 'row notice'}>
           <Icon name={item.icon} />
           <span className="row-text">

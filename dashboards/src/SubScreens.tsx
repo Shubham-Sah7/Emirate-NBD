@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import {
   AccountList,
   Amount,
@@ -9,9 +9,12 @@ import {
   OfferCard,
   SectionHeader,
   TransactionList,
+  UserAvatar,
 } from './components'
 import { useDashboard } from './DashboardStateContext'
-import { ALL_QUICK_ACTIONS, beneficiaries, formatAmount, serviceCatalog, uiText, wealthProducts } from './data'
+import { LiveCard, Sheet, Tick } from './Details'
+import { BusyButton, MotionContext } from './motion'
+import { ALL_QUICK_ACTIONS, beneficiaries, customer, formatAmount, serviceCatalog, uiText, wealthProducts } from './data'
 
 export function SubScreenShell({
   title,
@@ -211,6 +214,155 @@ export function CardsSubScreen() {
   )
 }
 
+function ProfileModalContent() {
+  const {
+    brand,
+    lang,
+    hidden,
+    toggleHidden,
+    setNavTab,
+    setActiveModal,
+    showToast,
+  } = useDashboard()
+  const [biometricOn, setBiometricOn] = useState(true)
+  const t = uiText[lang]
+
+  return (
+    <>
+      <div className="modal-head">
+        <h3>{t.profileTitle}</h3>
+        <button type="button" className="text-button" onClick={() => setActiveModal(null)}>
+          {t.close}
+        </button>
+      </div>
+
+      <div className="profile-hero">
+        <UserAvatar className="profile-avatar-lg" />
+        <div className="profile-hero-info">
+          <div className="profile-badge-row">
+            <strong>{customer.fullName[lang]}</strong>
+            <span className="status-pill is-completed">
+              <i className="status-dot" />
+              {t.kycVerified}
+            </span>
+          </div>
+          <span>
+            {customer.tier[brand][lang]} · CIF <bdi dir="ltr">{customer.cif}</bdi>
+          </span>
+          <small>{customer.branch[brand][lang]}</small>
+        </div>
+      </div>
+
+      <div className="profile-kyc-card">
+        <div className="profile-kyc-copy">
+          <b>{t.emiratesIdLabel}</b>
+          <span>
+            <bdi dir="ltr">{customer.emiratesIdMasked}</bdi> · {customer.emiratesIdExpiry[lang]}
+          </span>
+        </div>
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => {
+            showToast(t.uaePassToast)
+            setActiveModal(null)
+          }}
+        >
+          {t.renewUaePass}
+        </button>
+      </div>
+
+      <div className="modal-meta-box">
+        <div>
+          <span>{t.primaryAccountLabel}</span>
+          <strong>
+            <bdi dir="ltr">{customer.primaryAccount}</bdi>
+          </strong>
+        </div>
+        <div>
+          <span>{t.dailyLimitLabel}</span>
+          <strong>{customer.dailyLimit[lang]}</strong>
+        </div>
+      </div>
+
+      <div className="profile-toggles">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={hidden}
+          className="profile-switch-row"
+          onClick={toggleHidden}
+        >
+          <span>{t.maskBalancesLabel}</span>
+          <i className="profile-switch" data-on={hidden || undefined} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          role="switch"
+          aria-checked={biometricOn}
+          className="profile-switch-row"
+          onClick={() => {
+            const next = !biometricOn
+            setBiometricOn(next)
+            showToast(next ? t.biometricEnabledToast : t.biometricDisabledToast)
+          }}
+        >
+          <span>{t.biometricSignInLabel}</span>
+          <i className="profile-switch" data-on={biometricOn || undefined} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="profile-links">
+        <button
+          type="button"
+          className="profile-link-btn"
+          onClick={() => setActiveModal({ type: 'customize-actions' })}
+        >
+          <Icon name="settings" size={18} />
+          <span>{t.customizeShortcutsLabel}</span>
+          <Icon name="chevron_right" size={18} />
+        </button>
+        <button
+          type="button"
+          className="profile-link-btn"
+          onClick={() => {
+            setActiveModal(null)
+            setNavTab('accounts')
+          }}
+        >
+          <Icon name="account_balance" size={18} />
+          <span>{t.accountsAndStatementsLabel}</span>
+          <Icon name="chevron_right" size={18} />
+        </button>
+        <button
+          type="button"
+          className="profile-link-btn"
+          onClick={() => {
+            setActiveModal(null)
+            setNavTab('services')
+          }}
+        >
+          <Icon name="shield" size={18} />
+          <span>{t.securityAndServicesLabel}</span>
+          <Icon name="chevron_right" size={18} />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        className="button is-secondary"
+        onClick={() => {
+          showToast(t.sessionLocked)
+          setActiveModal(null)
+        }}
+      >
+        {t.logout}
+      </button>
+    </>
+  )
+}
+
 export function DashboardModal() {
   const {
     activeModal,
@@ -226,24 +378,36 @@ export function DashboardModal() {
     showToast,
   } = useDashboard()
 
-  if (!activeModal) return null
+  // The last dialog stays on screen while it leaves.
+  const motion = useContext(MotionContext)
+  const [shown, setShown] = useState(activeModal)
+  if (activeModal && activeModal !== shown) setShown(activeModal)
+  useEffect(() => {
+    if (activeModal) return
+    const id = window.setTimeout(() => setShown(null), motion ? 300 : 0)
+    return () => window.clearTimeout(id)
+  }, [activeModal, motion])
+  const modal = activeModal ?? shown
+  if (!modal) return null
+  const t = (en: string, ar: string) => (lang === 'ar' ? ar : en)
 
   return (
-    <div className="modal-backdrop" onClick={() => setActiveModal(null)} role="presentation">
-      <div className="modal-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        {activeModal.type === 'notifications' && (
+    <Sheet key={modal.type} leaving={!activeModal} onClose={() => setActiveModal(null)}>
+        {modal.type === 'profile' && <ProfileModalContent />}
+
+        {modal.type === 'notifications' && (
           <>
             <div className="modal-head">
-              <h3>Messages &amp; Alerts</h3>
+              <h3>{t('Messages and alerts', 'الرسائل والتنبيهات')}</h3>
               <button type="button" className="text-button" onClick={markAllRead}>
-                Mark all read
+                {t('Mark all read', 'تعليم الكل كمقروء')}
               </button>
             </div>
             <NotificationList limit={5} />
           </>
         )}
 
-        {activeModal.type === 'customize-actions' && (
+        {modal.type === 'customize-actions' && (
           <>
             <div className="modal-head">
               <h3>Prioritise Quick Actions</h3>
@@ -274,46 +438,45 @@ export function DashboardModal() {
           </>
         )}
 
-        {activeModal.type === 'pay-card' && (() => {
+        {modal.type === 'pay-card' && (() => {
           const card = cards.find((c) => c.kind === 'credit') ?? cards[0]
           return (
             <>
               <div className="modal-head">
-                <h3>Pay {card.name[brand]}</h3>
+                <h3>{t(`Pay ${card.name[brand]}`, `سداد ${card.nameAr[brand]}`)}</h3>
                 <button type="button" className="text-button" onClick={() => setActiveModal(null)}>
-                  Close
+                  {t('Close', 'إغلاق')}
                 </button>
               </div>
               <p className="modal-sub">
-                Card {card.number} · {card.detail[brand][lang]}
+                <bdi dir="ltr">{card.number}</bdi> · {card.detail[brand][lang]}
               </p>
               <div className="modal-amount">
                 <Amount value={card.amount} />
               </div>
-              <button
-                type="button"
-                className="button is-primary"
-                onClick={() => payCardDue(card.amount)}
-              >
-                Pay Full Balance (AED {formatAmount(card.amount)})
-              </button>
+              {card.amount > 0 ? (
+                <BusyButton onDone={() => payCardDue(card.amount)}>{t('Pay full balance', 'سداد كامل المبلغ')}</BusyButton>
+              ) : (
+                <div className="sheet-paid"><Tick />{t('Card paid', 'تم سداد البطاقة')}</div>
+              )}
             </>
           )
         })()}
 
-        {activeModal.type === 'manage-card' && (() => {
-          const card = cards.find((c) => c.id === activeModal.cardId) ?? cards[0]
+        {modal.type === 'manage-card' && (() => {
+          const card = cards.find((c) => c.id === modal.cardId) ?? cards[0]
           const avail = card.creditLimit ? Math.max(0, card.creditLimit - card.amount) : null
           return (
             <>
               <div className="modal-head">
-                <h3>{card.name[brand]}</h3>
+                <h3>{t(card.name[brand], card.nameAr[brand])}</h3>
                 <button type="button" className="text-button" onClick={() => setActiveModal(null)}>
-                  Close
+                  {t('Close', 'إغلاق')}
                 </button>
               </div>
+              <LiveCard card={card} />
               <p className="modal-sub">
-                {card.number} · {card.detail[brand][lang]} · {card.frozen ? 'Frozen' : 'Active'}
+                <bdi dir="ltr">{card.number}</bdi> · {card.detail[brand][lang]} · {card.frozen ? t('Frozen', 'مجمّدة') : t('Active', 'فعّالة')}
               </p>
               <div className="modal-meta-box">
                 <div>
@@ -322,7 +485,7 @@ export function DashboardModal() {
                 </div>
                 {avail !== null && card.creditLimit && (
                   <div>
-                    <span>Available credit</span>
+                    <span>{t('Available credit', 'الائتمان المتاح')}</span>
                     <strong>
                       AED {formatAmount(avail)} / {formatAmount(card.creditLimit)}
                     </strong>
@@ -331,71 +494,66 @@ export function DashboardModal() {
               </div>
               <div className="modal-actions">
                 {card.kind === 'credit' && card.amount > 0 && (
-                  <button
-                    type="button"
-                    className="button is-primary"
-                    onClick={() => payCardDue(card.amount)}
-                  >
-                    Pay AED {formatAmount(card.amount)}
-                  </button>
+                  <BusyButton onDone={() => payCardDue(card.amount)}>
+                    <span>{t('Pay', 'سداد')} <bdi dir="ltr">AED {formatAmount(card.amount)}</bdi></span>
+                  </BusyButton>
                 )}
                 <button
                   type="button"
                   className="button is-secondary"
                   onClick={() => toggleCardFreeze(card.id)}
                 >
-                  {card.frozen ? 'Unfreeze Card' : 'Freeze Card'}
+                  {card.frozen ? t('Unfreeze card', 'إلغاء تجميد البطاقة') : t('Freeze card', 'تجميد البطاقة')}
                 </button>
               </div>
             </>
           )
         })()}
 
-        {activeModal.type === 'transaction' && (
+        {modal.type === 'transaction' && (
           <>
             <div className="modal-head">
-              <h3>{activeModal.tx.party}</h3>
+              <h3>{t(modal.tx.party, modal.tx.partyAr ?? modal.tx.party)}</h3>
               <button type="button" className="text-button" onClick={() => setActiveModal(null)}>
-                Close
+                {t('Close', 'إغلاق')}
               </button>
             </div>
             <p className="modal-sub">
-              {activeModal.tx.detail[brand][lang]} · {activeModal.tx.date[lang]}
+              {modal.tx.detail[brand][lang]} · {modal.tx.date[lang]}
             </p>
             <div className="modal-amount">
               <Amount
-                value={activeModal.tx.amount}
+                value={modal.tx.amount}
                 signed
-                declined={activeModal.tx.status === 'Declined'}
+                declined={modal.tx.status === 'Declined'}
               />
             </div>
             <div className="modal-meta-box">
               <div>
-                <span>Account / Card</span>
-                <strong>{activeModal.tx.cardOrAccount}</strong>
+                <span>{t('Account or card', 'الحساب أو البطاقة')}</span>
+                <strong><bdi dir="ltr">{lang === 'ar' ? modal.tx.cardOrAccount.replace(/^[^•]*/, '') : modal.tx.cardOrAccount}</bdi></strong>
               </div>
               <div>
-                <span>Status</span>
-                <strong>{activeModal.tx.status}</strong>
+                <span>{t('Status', 'الحالة')}</span>
+                <strong>{uiText[lang].statusMap[modal.tx.status]}</strong>
               </div>
               <div>
-                <span>Category</span>
-                <strong>{activeModal.tx.category[lang]}</strong>
+                <span>{t('Category', 'الفئة')}</span>
+                <strong>{modal.tx.category[lang]}</strong>
               </div>
             </div>
             <button
               type="button"
               className="button is-secondary"
               onClick={() => {
-                showToast('Receipt PDF downloaded')
+                showToast(t('Receipt downloaded', 'تم تنزيل الإيصال'))
                 setActiveModal(null)
               }}
             >
-              Download Receipt
+              {t('Download receipt', 'تنزيل الإيصال')}
             </button>
           </>
         )}
-      </div>
-    </div>
+    </Sheet>
   )
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Amount,
   EmptyStateNotice,
@@ -8,11 +8,13 @@ import {
   NotificationList,
   SearchField,
   SkeletonRows,
-  ToastBanner,
   TransactionStatus,
   TransactionTable,
 } from './components'
-import { useDashboard, type NavDestination } from './DashboardStateContext'
+import { BoldTransfer, Launch } from './BoldFlow'
+import { BalanceBar, DeskTransfer, GlideNav, useDeskMotion, usePayee } from './DeskMotion'
+import { DashboardContext, useDashboard, type NavDestination } from './DashboardStateContext'
+import { IslandToast } from './Details'
 import {
   beneficiaries,
   cashFlowMonths,
@@ -24,6 +26,7 @@ import {
   type CardItem,
 } from './data'
 import { StatusBar } from './Mobile'
+import { MotionContext, motionAllowed, Reveal, Roll, scrollToSection, StickySummary, useCollapsingHero, useOpening } from './motion'
 import {
   AccountsSubScreen,
   CardsSubScreen,
@@ -58,7 +61,11 @@ const copy = {
     hide: 'Hide balances',
     offerRest: 'cashback on winter travel',
     dismiss: 'Hide this offer',
-    payees: ['Sara', 'DEWA', 'Omar'],
+    payees: ['Sara', 'DEWA', 'Omar', 'Rahul', 'Arjun'],
+    paid: 'Card paid',
+    toTop: 'Back to top',
+    docked: 'Total balance, AED',
+    spy: ['Accounts', 'Cards', 'Spending', 'Activity'],
   },
   ar: {
     transfer: 'تحويل',
@@ -80,7 +87,11 @@ const copy = {
     hide: 'إخفاء الأرصدة',
     offerRest: 'استرداد نقدي على سفر الشتاء',
     dismiss: 'إخفاء هذا العرض',
-    payees: ['سارة', 'ديوا', 'عمر'],
+    payees: ['سارة', 'ديوا', 'عمر', 'راهول', 'أرجون'],
+    paid: 'تم سداد البطاقة',
+    toTop: 'العودة إلى الأعلى',
+    docked: 'إجمالي الرصيد بالدرهم',
+    spy: ['الحسابات', 'البطاقات', 'المصروفات', 'المعاملات'],
   },
 } as const
 
@@ -122,14 +133,14 @@ function Balance() {
         <div className="b-balance-skeleton" />
       ) : (
         <div className={`b-balance-value${hidden ? ' is-hidden' : ''}`}>
-          <Amount value={dataState === 'empty' ? 0 : totalBalance} />
+          <Roll value={dataState === 'empty' ? 0 : totalBalance} />
         </div>
       )}
     </div>
   )
 }
 
-function HeroActions() {
+function HeroActions({ onPick }: { onPick?: (payee: number) => void }) {
   const { lang, setNavTab } = useDashboard()
   return (
     <div className="b-actions">
@@ -137,7 +148,7 @@ function HeroActions() {
         <Icon name="swap_horiz" size={24} />
         {copy[lang].transfer}
       </button>
-      <button type="button" onClick={() => setNavTab('transfer')}>
+      <button type="button" onClick={() => { onPick?.(1); setNavTab('transfer') }}>
         <Icon name="receipt_long" size={24} />
         {copy[lang].payBills}
       </button>
@@ -147,6 +158,7 @@ function HeroActions() {
 
 function HeroStats() {
   const { lang, cards, dataState } = useDashboard()
+  if (dataState === 'loading') return <div className="b-stats is-loading" style={{ height: 72 }} />
   if (dataState !== 'ready') return null
   const month = cashFlowMonths[cashFlowMonths.length - 1]
   const credit = cards.find((c) => c.kind === 'credit')
@@ -219,24 +231,64 @@ function Activity() {
 
 function DueBanner() {
   const { lang, cards, dataState, setActiveModal } = useDashboard()
-  const credit = cards.find((c) => c.kind === 'credit')
-  if (!credit || credit.amount <= 0 || dataState !== 'ready') return null
+  const amount = cards.find((c) => c.kind === 'credit')?.amount ?? 0
+  const [folded, setFolded] = useState(amount <= 0)
+  useEffect(() => {
+    if (amount > 0) return
+    const id = window.setTimeout(() => setFolded(true), 2400)
+    return () => window.clearTimeout(id)
+  }, [amount])
+  if (dataState === 'loading') return <div className="b-ghost" style={{ height: 106 }} />
+  if (dataState !== 'ready') return null
   return (
-    <section className="b-due">
+    <div className={`b-due-wrap${folded && amount <= 0 ? ' is-gone' : ''}`}>
       <div>
-        <span>{copy[lang].due}</span>
-        <Amount value={credit.amount} />
+        {amount > 0 ? (
+          <section className="b-due">
+            <div>
+              <span>{copy[lang].due}</span>
+              <Amount value={amount} />
+            </div>
+            <button type="button" onClick={() => setActiveModal({ type: 'pay-card' })}>
+              {copy[lang].payNow}
+            </button>
+          </section>
+        ) : (
+          <div className="b-paid" role="status">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="17" pathLength="1" />
+              <path d="m12.500 20.500 5 5 10-11" pathLength="1" />
+            </svg>
+            {copy[lang].paid}
+          </div>
+        )}
       </div>
-      <button type="button" onClick={() => setActiveModal({ type: 'pay-card' })}>
-        {copy[lang].payNow}
+    </div>
+  )
+}
+
+/** The credit card, kept in reach under the header after the full card has scrolled away. */
+function PinnedCard() {
+  const { cards, lang, dataState, setActiveModal } = useDashboard()
+  const card = cards.find((c) => c.kind === 'credit')
+  if (!card || dataState !== 'ready') return null
+  const due = card.amount > 0
+  return (
+    <div className="b-pocket">
+      <span className="b-pocket-copy">
+        {due ? card.label[lang] : copy[lang].creditLeft} <bdi dir="ltr">{card.number}</bdi>
+        <Amount value={due ? card.amount : (card.creditLimit ?? 0)} />
+      </span>
+      <button type="button" onClick={() => setActiveModal(due ? { type: 'pay-card' } : { type: 'manage-card', cardId: card.id })}>
+        {due ? copy[lang].payNow : uiText[lang].manage}
       </button>
-    </section>
+    </div>
   )
 }
 
 function Accounts() {
   const { accounts, brand, lang, dataState, setNavTab } = useDashboard()
-  if (dataState === 'loading') return <div className="b-panel"><SkeletonRows rows={2} /></div>
+  if (dataState === 'loading') return <div className="b-accounts"><div className="b-ghost" style={{ height: 176 }} /><div className="b-ghost" style={{ height: 176 }} /></div>
   if (dataState === 'empty') return <div className="b-panel"><EmptyStateNotice message={uiText[lang].emptyAccounts} /></div>
   return (
     <div className="b-accounts">
@@ -314,16 +366,16 @@ function CashFlow() {
           <dl>
             <div>
               <dt><i className="is-in" />{copy[lang].moneyIn}</dt>
-              <dd><Amount value={month.inVal} /></dd>
+              <dd><Roll value={month.inVal} /></dd>
             </div>
             <div>
               <dt><i />{copy[lang].moneyOut}</dt>
-              <dd><Amount value={month.outVal} /></dd>
+              <dd><Roll value={month.outVal} /></dd>
             </div>
           </dl>
           <div className="b-bars">
             {cashFlowMonths.map((m, i) => (
-              <button key={m.month.en} type="button" aria-pressed={i === selected} onClick={() => setSelected(i)}>
+              <button key={m.month.en} type="button" aria-pressed={i === selected} onClick={() => setSelected(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setSelected(i)}>
                 <span className="b-bar" style={{ height: `${(m.inVal / max) * 100}%` }}>
                   <span style={{ height: `${(m.outVal / m.inVal) * 100}%` }} />
                 </span>
@@ -339,15 +391,15 @@ function CashFlow() {
   )
 }
 
-function SendAgain() {
+function SendAgain({ onPick }: { onPick?: (payee: number) => void }) {
   const { lang, setNavTab } = useDashboard()
   return (
     <section className="b-send">
       <Heading title={uiText[lang].sendAgain} />
       <div>
         {beneficiaries.map((b, i) => (
-          <button key={b.id} type="button" onClick={() => setNavTab('transfer')}>
-            <span>{copy[lang].payees[i].slice(0, 1)}</span>
+          <button key={b.id} type="button" onClick={() => { onPick?.(i); setNavTab('transfer') }}>
+            <span><img src={b.avatar} alt="" /></span>
             {copy[lang].payees[i]}
           </button>
         ))}
@@ -425,99 +477,170 @@ function SearchToggle({ open, onToggle }: { open: boolean; onToggle: () => void 
 }
 
 function Avatar() {
-  const { lang, setNavTab } = useDashboard()
+  const { lang, setActiveModal } = useDashboard()
   return (
-    <button type="button" className="b-avatar" onClick={() => setNavTab('accounts')} aria-label={uiText[lang].accounts}>
-      <img src="/avatar.jpg" alt="" />
+    <button
+      type="button"
+      className="b-avatar"
+      onClick={() => setActiveModal({ type: 'profile' })}
+      aria-label={uiText[lang].profileAriaLabel}
+    >
+      <img src="/avatar.jpg?v=2" alt="" />
     </button>
   )
 }
 
+/** Opens with the brand, shows the loading state, then the dashboard. */
 export function BoldMobile({ previewOnly = false }: { previewOnly?: boolean }) {
-  const { brand, lang, navTab, setNavTab } = useDashboard()
-  const [search, setSearch] = useState(false)
-  const home = navTab === 'home'
+  const dashboard = useDashboard()
+  const motion = motionAllowed && !previewOnly
+  const { opening, busy } = useOpening(motion)
   return (
-    <div className="mobile bold" data-brand={brand}>
-      <StatusBar />
-      <div className="mobile-scroll">
-        <header className="b-hero">
-          <div className="b-top">
-            <Logo height={36} />
-            <SearchToggle open={search} onToggle={() => setSearch(!search)} />
-            <NotificationBell />
-            <Avatar />
-          </div>
-          {search && <SearchField placeholder={uiText[lang].searchMobile} />}
-          {home && (
-            <>
-              <p className="b-greeting">{uiText[lang].greeting(customer.name[lang])}</p>
-              <Balance />
-              <HeroActions />
-              <HeroStats />
-            </>
-          )}
-        </header>
-        {home ? (
-          <main className="b-stack">
-            <DueBanner />
-            <section>
-              <Heading title={uiText[lang].accounts} target="accounts" />
-              <Accounts />
-            </section>
-            <section>
-              <Heading title={uiText[lang].cards} target="cards" />
-              <Cards />
-            </section>
-            <SendAgain />
-            <CashFlow />
-            <section className="b-panel">
-              <Heading title={copy[lang].transactions} target="accounts" />
-              <Activity />
-            </section>
-            <Offer />
-            <section>
-              <Heading title={copy[lang].wealth} />
-              <ServiceTiles />
-            </section>
-          </main>
-        ) : (
-          <div className="b-sub"><SubScreen /></div>
-        )}
-      </div>
-      <nav className="b-dock" aria-label="Main">
-        {destinations.filter((d) => d.dock).map((d) => {
-          const current = navTab === d.id || (d.id === 'home' && (navTab === 'accounts' || navTab === 'cards'))
-          return (
-            <button key={d.id} type="button" aria-label={d[lang]} aria-current={current ? 'page' : undefined} onClick={() => setNavTab(d.id)}>
-              <Icon name={d.icon} size={24} />
-              {current && <span>{d.id === 'transfer' ? copy[lang].transfer : d[lang]}</span>}
-            </button>
-          )
-        })}
-      </nav>
-      {!previewOnly && <DashboardModal />}
-      {!previewOnly && <ToastBanner />}
-    </div>
+    <DashboardContext value={busy ? { ...dashboard, dataState: 'loading' } : dashboard}>
+      <BoldMobileScreen previewOnly={previewOnly} opening={opening} />
+    </DashboardContext>
   )
 }
 
+function BoldMobileScreen({ previewOnly, opening }: { previewOnly: boolean; opening: boolean }) {
+  const { brand, lang, navTab, setNavTab, hidden, dataState } = useDashboard()
+  const [search, setSearch] = useState(false)
+  const [payee, setPayee] = useState(0)
+  const root = useRef<HTMLDivElement>(null)
+  const home = navTab === 'home'
+  const motion = motionAllowed && !previewOnly
+  useCollapsingHero(root, home, motion, `${navTab}-${lang}-${brand}-${hidden}-${dataState}-${search}`)
+  const tabs = destinations.filter((d) => d.dock)
+  const activeTab = navTab === 'accounts' || navTab === 'cards' ? 'home' : navTab
+  return (
+    <MotionContext value={motion}>
+      <div ref={root} className={`mobile bold${motion ? ' has-motion' : ''}`} data-brand={brand}>
+        {opening && <Launch />}
+        <StatusBar />
+        <div className="mobile-scroll">
+          <div className="b-hero-start" />
+          <header className="b-hero">
+            {motion && <div className="b-hero-bg" />}
+            <div className="b-top">
+              <Logo height={36} />
+              <SearchToggle open={search} onToggle={() => setSearch(!search)} />
+              <NotificationBell />
+              <Avatar />
+            </div>
+            {search && <SearchField placeholder={uiText[lang].searchMobile} />}
+            {(home || motion) && (
+              <>
+                <p className="b-greeting">{uiText[lang].greeting(customer.name[lang])}</p>
+                <Balance />
+                <HeroActions onPick={setPayee} />
+                <HeroStats />
+              </>
+            )}
+            {motion && (
+              <>
+                {!search && <PinnedCard />}
+                <button type="button" className="b-docked" aria-label={copy[lang].toTop} onClick={() => (home ? scrollToSection(root.current, -1) : setNavTab('home'))}>
+                  {copy[lang].docked}
+                </button>
+                <nav className="b-spy" aria-label={uiText[lang].accounts} hidden={search}>
+                  {copy[lang].spy.map((label, i) => (
+                    <button key={label} type="button" onClick={() => scrollToSection(root.current, i)}>{label}</button>
+                  ))}
+                </nav>
+              </>
+            )}
+          </header>
+          {home ? (
+            <main className="b-stack">
+              <DueBanner />
+              <Reveal spy>
+                <Heading title={uiText[lang].accounts} target="accounts" />
+                <Accounts />
+              </Reveal>
+              <Reveal spy>
+                <Heading title={uiText[lang].cards} target="cards" />
+                <Cards />
+              </Reveal>
+              <Reveal><SendAgain onPick={setPayee} /></Reveal>
+              <Reveal spy><CashFlow /></Reveal>
+              <Reveal className="b-panel" spy>
+                <Heading title={copy[lang].transactions} target="accounts" />
+                <Activity />
+              </Reveal>
+              <Reveal><Offer /></Reveal>
+              <Reveal>
+                <Heading title={copy[lang].wealth} />
+                <ServiceTiles />
+              </Reveal>
+            </main>
+          ) : (
+            <div className="b-sub" key={navTab}>
+              {navTab === 'transfer' ? <BoldTransfer payee={payee} onPayee={setPayee} /> : <SubScreen />}
+            </div>
+          )}
+        </div>
+        <nav className="b-dock" data-away={navTab === 'transfer' || undefined} aria-label="Main">
+          <div className="b-dock-row" style={{ ['--i' as string]: tabs.findIndex((d) => d.id === activeTab) }}>
+            {tabs.map((d) => (
+              <button key={d.id} type="button" aria-label={d[lang]} aria-current={d.id === activeTab ? 'page' : undefined} onClick={() => setNavTab(d.id)}>
+                <Icon name={d.icon} size={24} />
+                <span>{d.id === 'transfer' ? copy[lang].transfer : d[lang]}</span>
+              </button>
+            ))}
+          </div>
+        </nav>
+        {!previewOnly && <DashboardModal />}
+        {!previewOnly && <IslandToast />}
+      </div>
+    </MotionContext>
+  )
+}
+
+const BLOCKS = '.b-grid > *'
+
 export function BoldDesktop({ previewOnly = false }: { previewOnly?: boolean }) {
-  const { brand, lang, navTab, setNavTab, setActiveModal, showToast } = useDashboard()
+  const dashboard = useDashboard()
+  const { opening, busy } = useOpening(motionAllowed && !previewOnly)
+  return (
+    <DashboardContext value={busy ? { ...dashboard, dataState: 'loading' } : dashboard}>
+      <BoldDesktopScreen previewOnly={previewOnly} opening={opening} />
+    </DashboardContext>
+  )
+}
+
+function BoldDesktopScreen({ previewOnly, opening }: { previewOnly: boolean; opening: boolean }) {
+  const root = useRef<HTMLDivElement>(null)
+  const [payee, setPayee] = usePayee()
+  const motion = motionAllowed && !previewOnly
+  const { brand, lang, navTab, setNavTab, setActiveModal, showToast, dataState } = useDashboard()
   const [search, setSearch] = useState(false)
   const home = navTab === 'home'
+  useDeskMotion(root, motion, BLOCKS, `${navTab}-${dataState}`, () => setSearch(true))
   return (
-    <div className="desktop bold" data-brand={brand}>
+    <MotionContext value={motion}>
+    <div ref={root} className={`desktop bold${motion ? ' is-alive' : ''}`} data-brand={brand}>
+      {opening && <Launch />}
+      {!previewOnly && !motion && <StickySummary watch=".b-balance-value" />}
+      {motion && (
+        <BalanceBar
+          from=".b-balance-value .amount"
+          sections={[
+            { label: uiText[lang].cashFlow, target: '.b-flow' },
+            { label: copy[lang].spy[3], target: '.b-table' },
+            { label: uiText[lang].offersForYou, target: '.b-offer, .b-offer-hidden' },
+          ]}
+        />
+      )}
       <header className={`b-hero${home ? '' : ' is-short'}`}>
         <div className="b-top">
           <Logo height={44} />
-          <nav className="b-nav" aria-label="Main">
+          <GlideNav className="b-nav" watch={`${navTab}-${lang}-${brand}`}>
             {destinations.map((d) => (
               <button key={d.id} type="button" aria-current={navTab === d.id ? 'page' : undefined} onClick={() => setNavTab(d.id)}>
                 {d[lang]}
               </button>
             ))}
-          </nav>
+          </GlideNav>
           <div className="b-tools">
             <SearchToggle open={search} onToggle={() => setSearch(!search)} />
             <NotificationBell />
@@ -536,7 +659,7 @@ export function BoldDesktop({ previewOnly = false }: { previewOnly?: boolean }) 
             <div>
               <p className="b-greeting">{uiText[lang].greeting(customer.name[lang])}</p>
               <Balance />
-              <HeroActions />
+              <HeroActions onPick={setPayee} />
               <HeroStats />
             </div>
             <Cards />
@@ -556,7 +679,7 @@ export function BoldDesktop({ previewOnly = false }: { previewOnly?: boolean }) 
               <Heading title={uiText[lang].messagesAndAlerts} />
               <NotificationList limit={3} />
             </section>
-            <SendAgain />
+            <SendAgain onPick={setPayee} />
           </div>
           <Offer />
           <section className="b-side">
@@ -564,10 +687,11 @@ export function BoldDesktop({ previewOnly = false }: { previewOnly?: boolean }) 
           </section>
         </main>
       ) : (
-        <div className="b-sub"><SubScreen /></div>
+        <div className="b-sub">{navTab === 'transfer' ? <DeskTransfer payee={payee} onPayee={setPayee} /> : <SubScreen />}</div>
       )}
       {!previewOnly && <DashboardModal />}
-      {!previewOnly && <ToastBanner desktop />}
+      {!previewOnly && <IslandToast />}
     </div>
+    </MotionContext>
   )
 }

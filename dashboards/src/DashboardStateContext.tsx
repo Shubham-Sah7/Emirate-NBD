@@ -18,6 +18,7 @@ export type DataState = 'ready' | 'loading' | 'empty'
 export type ActiveModal =
   | { type: 'notifications' }
   | { type: 'customize-actions' }
+  | { type: 'profile' }
   | { type: 'transaction'; tx: TransactionItem }
   | { type: 'manage-card'; cardId: string }
   | { type: 'pay-card' }
@@ -49,7 +50,13 @@ export interface DashboardContextValue {
   markAllRead: () => void
   toggleCardFreeze: (cardId: string) => void
   payCardDue: (amount?: number) => void
-  submitTransfer: (fromAccountId: string, toName: string, amount: number, category?: string) => void
+  submitTransfer: (
+    fromAccountId: string,
+    toName: string,
+    amount: number,
+    category?: string,
+    options?: { stay?: boolean; partyAr?: string },
+  ) => void
   toast: string | null
   showToast: (msg: string) => void
 }
@@ -144,7 +151,7 @@ export function DashboardStateProvider({
 
   const markAllRead = () => {
     setMessages((prev) => prev.map((m) => ({ ...m, read: true })))
-    showToast('All notifications marked as read')
+    showToast(lang === 'ar' ? 'تم تعليم الكل كمقروء' : 'All marked as read')
   }
 
   const toggleCardFreeze = (cardId: string) => {
@@ -152,7 +159,7 @@ export function DashboardStateProvider({
       prev.map((c) => {
         if (c.id !== cardId) return c
         const nextFrozen = !c.frozen
-        showToast(nextFrozen ? `Card ${c.number} frozen` : `Card ${c.number} active`)
+        showToast(lang === 'ar' ? (nextFrozen ? 'تم تجميد البطاقة' : 'البطاقة فعّالة الآن') : nextFrozen ? 'Card frozen' : 'Card active again')
         return { ...c, frozen: nextFrozen }
       }),
     )
@@ -194,10 +201,10 @@ export function DashboardStateProvider({
     }
     setTransactions((prev) => [newTx, ...prev])
     setActiveModal(null)
-    showToast(`Paid AED ${payAmt.toLocaleString('en-AE', { minimumFractionDigits: 2 })}`)
+    showToast(`${lang === 'ar' ? 'تم سداد' : 'Paid'} \u2066AED ${payAmt.toLocaleString('en-AE', { minimumFractionDigits: 2 })}\u2069`)
   }
 
-  const submitTransfer = (fromAccountId: string, toName: string, amount: number, category = 'Transfer') => {
+  const submitTransfer: DashboardContextValue['submitTransfer'] = (fromAccountId, toName, amount, category = 'Transfer', options) => {
     if (amount <= 0) return
     setAccounts((prev) =>
       prev.map((a) => (a.id === fromAccountId ? { ...a, balance: Math.max(0, a.balance - amount) } : a)),
@@ -211,6 +218,7 @@ export function DashboardStateProvider({
     const newTx: TransactionItem = {
       id: `tx-${Date.now()}`,
       party: toName,
+      partyAr: options?.partyAr,
       detail: {
         enbd: {
           en: category === 'Utilities' ? 'Bill payment' : 'Local transfer',
@@ -230,6 +238,7 @@ export function DashboardStateProvider({
       icon: category === 'Utilities' ? 'bolt' : 'swap_horiz',
     }
     setTransactions((prev) => [newTx, ...prev])
+    if (options?.stay) return
     setNavTab('home')
     showToast(`Sent AED ${amount.toLocaleString('en-AE', { minimumFractionDigits: 2 })} to ${toName}`)
   }

@@ -450,8 +450,8 @@ export function BankingExtrasShowcase({ brand, lang, hidden }: { brand: Brand; l
           <ul className="ds-beneficiary-list">
             {beneficiaries.slice(0, 2).map((b) => (
               <li key={b.id} className="ds-beneficiary-item">
-                <span className="tile">
-                  <Icon name="person" size={18} />
+                <span className="tile ds-ben-avatar">
+                  <img src={b.avatar} alt="" />
                 </span>
                 <div className="ds-acct-meta">
                   <strong>{b.name}</strong>

@@ -54,7 +54,7 @@
 .b-top .icon-button { width: 48px; height: 48px; border-radius: 50%; background: var(--b-glass); color: #fff; }
 .b-top .badge { top: -2px; inset-inline-end: -2px; background: #fff; color: var(--b-ink); box-shadow: none; }
 .b-avatar { flex: none; width: 48px; height: 48px; padding: 2px; border-radius: 50%; background: #fff; }
-.b-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.b-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; border-radius: 50%; }
 .bold .b-hero :focus-visible { outline-color: #fff; }
 .b-greeting { font-size: 17px; line-height: 26px; font-weight: 700; }
 .b-balance-label { display: flex; align-items: center; gap: 4px; font-size: 15px; line-height: 24px; }
@@ -125,7 +125,8 @@
 /* Send again */
 .b-send > div:last-child { display: flex; justify-content: space-between; }
 .b-send > div:last-child button { display: grid; justify-items: center; gap: 8px; font-size: 14px; line-height: 20px; }
-.b-send > div:last-child span { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; background: var(--b-ink); color: #fff; font-size: 26px; font-weight: 800; }
+.b-send > div:last-child span { width: 72px; height: 72px; overflow: hidden; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--b-ink); font-size: 26px; font-weight: 800; box-shadow: 0 4px 12px rgb(0 0 0 / .08), inset 0 0 0 1px rgb(0 0 0 / .06); }
+.b-send > div:last-child span img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .b-send > div:last-child .is-new > span:first-child { background: #fff; color: var(--b-ink); }
 .b-send .icon { width: 24px; height: 24px; background: none !important; border-radius: 0 !important; color: inherit !important; }
 
@@ -286,6 +287,10 @@
 .bold .subscreen .button, .bold .modal-card .button { min-height: 54px; border-radius: 27px; font-size: 16px; font-weight: 800; }
 .bold .subscreen input, .bold .subscreen select { min-height: 54px; border-radius: 16px; font-weight: 700; }
 .bold .modal-card { border-radius: var(--b-r); }
+.bold .profile-hero { background: var(--b-tint); border-color: transparent; border-radius: 18px; }
+.bold .profile-avatar-lg { border-radius: 50%; }
+.bold .profile-switch-row, .bold .profile-link-btn, .bold .profile-kyc-card { border-radius: 16px; }
+.bold .profile-switch[data-on] { background: var(--b-ink); }
 .bold .offer { background: var(--b-grad-diagonal); border-radius: var(--b-r); }
 .bold .offer img { mix-blend-mode: luminosity; opacity: .75; }
 
@@ -307,3 +312,12 @@
 .compare .view-full .mobile { width: 402px; margin-top: 0; }
 .compare.is-desktop { gap: 16px; padding: 16px; }
 .compare.is-desktop .theme { width: 1440px; }
+
+.mobile.bold .b-hero .search:focus-within { outline-color: #fff; }
+
+/* More payees than fit: the row scrolls to the edges on mobile and shrinks to fit on desktop. */
+.mobile.bold .b-send > div:last-child { gap: 14px; margin: -4px -16px -14px; padding: 4px 16px 14px; overflow-x: auto; scrollbar-width: none; }
+.mobile.bold .b-send > div:last-child button { flex: none; }
+.desktop.bold .b-send > div:last-child { gap: 10px; }
+.desktop.bold .b-send > div:last-child button { flex: 0 1 72px; min-width: 0; }
+.desktop.bold .b-send > div:last-child button > span { width: 100%; height: auto; aspect-ratio: 1; }
